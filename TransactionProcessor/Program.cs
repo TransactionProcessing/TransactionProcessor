@@ -62,6 +62,9 @@ public partial class Program
 
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
         builder.WebHost.ConfigureTransactionProcessingHttps();
+        builder.WebHost.ConfigureKestrel(options => {
+            options.ListenAnyIP(5002, listenOptions => listenOptions.UseHttps());
+        });
         builder.Host.UseWindowsService();
         builder.Host.UseLamar();
 
