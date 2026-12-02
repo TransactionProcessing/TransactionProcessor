@@ -44,7 +44,10 @@ namespace TransactionProcessor.Bootstrapper
             this.For<HttpClient>().Use(_ =>
             {
                 HttpClientHandler handler = new();
-                if (String.Equals(configuration["ASPNETCORE_ENVIRONMENT"], "IntegrationTest", StringComparison.OrdinalIgnoreCase))
+                String environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+                                         ?? Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+                                         ?? configuration["ASPNETCORE_ENVIRONMENT"];
+                if (String.Equals(environmentName, "IntegrationTest", StringComparison.OrdinalIgnoreCase))
                 {
                     handler.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
                 }
