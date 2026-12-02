@@ -117,7 +117,7 @@ public partial class Program
         services.IncludeRegistry(new RepositoryRegistry(configuration, environment));
         services.IncludeRegistry(new MiddlewareRegistry(configuration, environment));
         services.IncludeRegistry<DomainServiceRegistry>();
-        services.IncludeRegistry(new OperatorRegistry(configuration));
+        services.IncludeRegistry(new OperatorRegistry(configuration, environment));
         services.IncludeRegistry<ClientRegistry>();
         services.IncludeRegistry<SerialiserRegistry>();
         services.IncludeRegistry(new DomainEventHandlerRegistry(configuration));
