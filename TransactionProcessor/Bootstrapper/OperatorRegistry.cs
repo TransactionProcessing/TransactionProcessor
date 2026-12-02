@@ -1,13 +1,10 @@
+using Microsoft.Extensions.Hosting;
+using System.Net.Http;
 using TransactionProcessing.Shared.Middleware;
 using TransactionProcessor.BusinessLogic.OperatorInterfaces.AgencyBanking;
-using System.Net.Http;
 
 namespace TransactionProcessor.Bootstrapper
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Diagnostics.CodeAnalysis;
-    using System.ServiceModel;
     using BusinessLogic.OperatorInterfaces;
     using BusinessLogic.OperatorInterfaces.PataPawaPostPay;
     using BusinessLogic.OperatorInterfaces.PataPawaPrePay;
@@ -15,9 +12,14 @@ namespace TransactionProcessor.Bootstrapper
     using BusinessLogic.OperatorInterfaces.VoucherManagement;
     using Common;
     using Lamar;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using PataPawaPostPay;
+    using System;
+    using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
+    using System.ServiceModel;
 
     /// <summary>
     /// 
@@ -31,7 +33,7 @@ namespace TransactionProcessor.Bootstrapper
         /// <summary>
         /// Initializes a new instance of the <see cref="OperatorRegistry"/> class.
         /// </summary>
-        public OperatorRegistry(IConfiguration configuration)
+        public OperatorRegistry(IConfiguration configuration, IWebHostEnvironment environment)
         {
             List<String> autoLogonOperators = new();
             this.ConfigureOperator<SafaricomConfiguration>(configuration, autoLogonOperators, "Safaricom");
@@ -44,11 +46,7 @@ namespace TransactionProcessor.Bootstrapper
             this.For<HttpClient>().Use(_ =>
             {
                 HttpClientHandler handler = new();
-                String environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
-                                         ?? Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
-                                         ?? configuration["ASPNETCORE_ENVIRONMENT"];
-                if (String.Equals(environmentName, "IntegrationTest", StringComparison.OrdinalIgnoreCase))
-                {
+                if (environment.IsEnvironment("IntegrationTest")) {
                     handler.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
                 }
 
