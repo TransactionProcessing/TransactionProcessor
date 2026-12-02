@@ -115,7 +115,7 @@ public partial class Program
         services.IncludeRegistry<MiscRegistry>();
         services.IncludeRegistry<MediatorRegistry>();
         services.IncludeRegistry(new RepositoryRegistry(configuration, environment));
-        services.IncludeRegistry(new MiddlewareRegistry(configuration));
+        services.IncludeRegistry(new MiddlewareRegistry(configuration, environment));
         services.IncludeRegistry<DomainServiceRegistry>();
         services.IncludeRegistry(new OperatorRegistry(configuration));
         services.IncludeRegistry<ClientRegistry>();

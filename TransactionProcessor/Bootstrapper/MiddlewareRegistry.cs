@@ -1,6 +1,7 @@
 using KurrentDB.Client;
-using Microsoft.IdentityModel.Logging;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.OpenApi;
+using Microsoft.IdentityModel.Logging;
 using OpenIddict.Validation.AspNetCore;
 using TransactionProcessing.ApiDefaults;
 using TransactionProcessing.UnionResults.AspNetCore;
@@ -8,22 +9,24 @@ using TransactionProcessor.OpenApi;
 
 namespace TransactionProcessor.Bootstrapper
 {
+    using HealthChecks.UI.Data;
     using HealthMonitoring.Client;
     using Lamar;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Diagnostics.HealthChecks;
-    using TransactionProcessing.Shared.Authorisation;
-    using TransactionProcessing.Shared.EventStore.Extensions;
-    using TransactionProcessing.Shared.Extensions;
-    using TransactionProcessing.Shared.General;
-    using TransactionProcessing.Shared.Serialisation;
+    using Microsoft.Extensions.Hosting;
     using System;
     using System.Diagnostics.CodeAnalysis;
     using System.IO;
     using System.Net.Http;
     using System.Reflection;
     using System.Text.Json;
+    using TransactionProcessing.Shared.Authorisation;
+    using TransactionProcessing.Shared.EventStore.Extensions;
+    using TransactionProcessing.Shared.Extensions;
+    using TransactionProcessing.Shared.General;
+    using TransactionProcessing.Shared.Serialisation;
 
     /// <summary>
     /// 
@@ -37,12 +40,12 @@ namespace TransactionProcessor.Bootstrapper
         /// <summary>
         /// Initializes a new instance of the <see cref="MiddlewareRegistry"/> class.
         /// </summary>
-        public MiddlewareRegistry(IConfiguration configuration)
+        public MiddlewareRegistry(IConfiguration configuration, IWebHostEnvironment environment)
         {
             String connectionString = configuration.GetValue<String>("EventStoreSettings:ConnectionString");
             KurrentDBClientSettings eventStoreClientSettings = KurrentDBClientSettings.Create(connectionString);
 
-            this.ConfigureHealthChecks(eventStoreClientSettings);
+            this.ConfigureHealthChecks(eventStoreClientSettings, environment);
             this.ConfigureAuthentication();
             this.ConfigureControllers();
             this.ConfigureMvc();
@@ -112,14 +115,20 @@ namespace TransactionProcessor.Bootstrapper
             this.AddControllers();
         }
 
-        private void ConfigureHealthChecks(KurrentDBClientSettings eventStoreClientSettings)
-        {
-            this.AddHealthChecks()
+        private void ConfigureHealthChecks(KurrentDBClientSettings eventStoreClientSettings, IWebHostEnvironment environment) {
+            var healthChecks = this.AddHealthChecks()
                 .AddEventStore(eventStoreClientSettings,
-                               userCredentials: eventStoreClientSettings.DefaultCredentials,
-                               name: "Eventstore",
-                               failureStatus: HealthStatus.Unhealthy,
-                               tags: new[] { "db", "eventstore" }).AddSecurityService(this.ApiEndpointHttpHandler);
+                    userCredentials: eventStoreClientSettings.DefaultCredentials,
+                    name: "Eventstore",
+                    failureStatus: HealthStatus.Unhealthy,
+                    tags: new[] { "db", "eventstore" });
+
+            if (environment.IsEnvironment("IntegrationTest")) {
+                healthChecks.AddSecurityService(this.ApiEndpointHttpHandler);
+            }
+            else {
+                healthChecks.AddSecurityService();
+            }
         }
 
         private void ConfigureJsonOptions()
