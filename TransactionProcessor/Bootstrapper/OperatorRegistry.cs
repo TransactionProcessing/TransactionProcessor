@@ -1,5 +1,6 @@
 using TransactionProcessing.Shared.Middleware;
 using TransactionProcessor.BusinessLogic.OperatorInterfaces.AgencyBanking;
+using System.Net.Http;
 
 namespace TransactionProcessor.Bootstrapper
 {
@@ -40,6 +41,16 @@ namespace TransactionProcessor.Bootstrapper
             this.AddSingleton(new AutoLogonOperatorConfiguration(autoLogonOperators));
             this.AddSingleton(new PataPawaPostPayServiceClient(PataPawaPostPayServiceClient.EndpointConfiguration.BasicHttpBinding_IPataPawaPostPayService));
 
+            this.For<HttpClient>().Use(_ =>
+            {
+                HttpClientHandler handler = new();
+                if (String.Equals(configuration["ASPNETCORE_ENVIRONMENT"], "IntegrationTest", StringComparison.OrdinalIgnoreCase))
+                {
+                    handler.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+                }
+
+                return new HttpClient(handler);
+            }).Singleton();
             this.For<IOperatorProxy>().Add<SafaricomPinlessProxy>().Named("Safaricom").Singleton();
             this.For<IOperatorProxy>().Add<PataPawaPostPayProxy>().Named("PataPawaPostPay").Singleton();
             this.For<IOperatorProxy>().Add<PataPawaPrePayProxy>().Named("PataPawaPrePay").Singleton();
