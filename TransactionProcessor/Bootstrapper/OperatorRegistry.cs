@@ -20,6 +20,7 @@ namespace TransactionProcessor.Bootstrapper
     using System.Collections.Generic;
     using System.Diagnostics.CodeAnalysis;
     using System.ServiceModel;
+    using System.Xml;
 
     /// <summary>
     /// 
@@ -37,11 +38,11 @@ namespace TransactionProcessor.Bootstrapper
         {
             List<String> autoLogonOperators = new();
             this.ConfigureOperator<SafaricomConfiguration>(configuration, autoLogonOperators, "Safaricom");
-            this.ConfigureOperator<PataPawaPostPaidConfiguration>(configuration, autoLogonOperators, "PataPawaPostPay");
+            PataPawaPostPaidConfiguration pataPawaPostPayConfiguration = this.ConfigureOperator<PataPawaPostPaidConfiguration>(configuration, autoLogonOperators, "PataPawaPostPay");
             this.ConfigureOperator<PataPawaPrePaidConfiguration>(configuration, autoLogonOperators, "PataPawaPrePay");
             this.ConfigureOperator<AgencyBankingConfiguration>(configuration, autoLogonOperators, "AgencyBanking");
             this.AddSingleton(new AutoLogonOperatorConfiguration(autoLogonOperators));
-            this.AddSingleton(new PataPawaPostPayServiceClient(PataPawaPostPayServiceClient.EndpointConfiguration.BasicHttpBinding_IPataPawaPostPayService));
+            this.AddSingleton(CreatePataPawaPostPayServiceClient(pataPawaPostPayConfiguration.Url, environment));
 
             this.For<HttpClient>().Use(_ =>
             {
@@ -76,7 +77,49 @@ namespace TransactionProcessor.Bootstrapper
                                                                        });
         }
 
-        private void ConfigureOperator<T>(IConfiguration configuration, List<String> autoLogonOperators, String operatorId) where T : class {
+        private static PataPawaPostPayServiceClient CreatePataPawaPostPayServiceClient(String serviceUrl, IWebHostEnvironment environment)
+        {
+            if (Uri.TryCreate(serviceUrl, UriKind.Absolute, out Uri endpointUri) == false)
+            {
+                throw new InvalidOperationException("A valid absolute URL is required for the PataPawa PostPay service.");
+            }
+
+            BasicHttpBinding binding = new BasicHttpBinding
+            {
+                MaxBufferSize = int.MaxValue,
+                ReaderQuotas = XmlDictionaryReaderQuotas.Max,
+                MaxReceivedMessageSize = int.MaxValue,
+                AllowCookies = true
+            };
+
+            if (endpointUri.Scheme.Equals(Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
+            {
+                binding.Security.Mode = BasicHttpSecurityMode.None;
+            }
+            else if (endpointUri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+            {
+                binding.Security.Mode = BasicHttpSecurityMode.Transport;
+            }
+            else
+            {
+                throw new InvalidOperationException($"Unsupported URL scheme [{endpointUri.Scheme}] for the PataPawa PostPay service.");
+            }
+
+            PataPawaPostPayServiceClient serviceClient = new(binding, new EndpointAddress(endpointUri));
+            if (environment.IsEnvironment("IntegrationTest"))
+            {
+                serviceClient.ClientCredentials.ServiceCertificate.SslCertificateAuthentication =
+                    new System.ServiceModel.Security.X509ServiceCertificateAuthentication
+                    {
+                        CertificateValidationMode = System.ServiceModel.Security.X509CertificateValidationMode.None,
+                        RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck
+                    };
+            }
+
+            return serviceClient;
+        }
+
+        private T ConfigureOperator<T>(IConfiguration configuration, List<String> autoLogonOperators, String operatorId) where T : class {
             T configObject = (T)Activator.CreateInstance(typeof(T));
 
             configuration.GetSection($"OperatorConfiguration:{operatorId}").Bind(configObject);
@@ -88,6 +131,8 @@ namespace TransactionProcessor.Bootstrapper
             if (cfg.ApiLogonRequired) {
                 autoLogonOperators.Add(operatorId);
             }
+
+            return configObject;
         }
 
         #endregion

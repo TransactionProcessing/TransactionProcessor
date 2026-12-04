@@ -45,6 +45,8 @@ namespace TransactionProcessor.IntegrationTests.Shared {
 
         private readonly TransactionProcessorSteps TransactionProcessorSteps;
 
+        private readonly Dictionary<(Guid EstateId, Guid MerchantId, DateTime SettlementDate), Guid> SettlementIdsByMerchantAndDate = new();
+
         public SharedSteps(ScenarioContext scenarioContext,
                            TestingContext testingContext) {
             this.ScenarioContext = scenarioContext;
@@ -671,9 +673,10 @@ namespace TransactionProcessor.IntegrationTests.Shared {
             DateTime stateDate = ReqnrollTableHelper.GetDateForDateString(startDateString, DateTime.UtcNow.Date);
             DateTime endDate = ReqnrollTableHelper.GetDateForDateString(endDateString, DateTime.UtcNow.Date);
             ReqnrollExtensions.SettlementDetails settlementDetails = table.Rows.ToSettlementDetails(estateName, merchantName, this.TestingContext.Estates);
-            await this.TransactionProcessorSteps.WhenIGetTheEstateSettlementReportForEstateForMerchantWithTheStartDateAndTheEndDateTheFollowingDataIsReturned(this.TestingContext.AccessToken,
-                                                                                                                                                          stateDate, endDate,
-                                                                                                                                                          settlementDetails);
+            Guid settlementId = await this.TransactionProcessorSteps.WhenIGetTheEstateSettlementReportForEstateForMerchantWithTheStartDateAndTheEndDateTheFollowingDataIsReturned(this.TestingContext.AccessToken,
+                                                                                                                                                                                stateDate, endDate,
+                                                                                                                                                                                settlementDetails);
+            this.SettlementIdsByMerchantAndDate[(settlementDetails.EstateId, settlementDetails.MerchantId, settlementDetails.SettlementDate)] = settlementId;
         }
 
         [When(@"I get the Estate Settlement Report for Estate '([^']*)' for Merchant '([^']*)' with the Date '([^']*)' the following fees are settled")]
@@ -684,6 +687,15 @@ namespace TransactionProcessor.IntegrationTests.Shared {
         {
 
             List<ReqnrollExtensions.SettlementFeeDetails> settlementFeeDetailsList = table.Rows.ToSettlementFeeDetails(estateName, merchantName, settlementDateString, this.TestingContext.Estates);
+
+            DateTime settlementDate = ReqnrollTableHelper.GetDateForDateString(settlementDateString, DateTime.UtcNow.Date);
+            foreach (ReqnrollExtensions.SettlementFeeDetails settlementFeeDetails in settlementFeeDetailsList)
+            {
+                (Guid EstateId, Guid MerchantId, DateTime SettlementDate) key = (settlementFeeDetails.EstateId, settlementFeeDetails.MerchantId, settlementDate);
+                this.SettlementIdsByMerchantAndDate.TryGetValue(key, out Guid settlementId).ShouldBeTrue($"No settlement report result was captured for merchant [{settlementFeeDetails.MerchantId}] on [{settlementDate:yyyy-MM-dd}].");
+                settlementFeeDetails.SettlementId = settlementId;
+            }
+
             await this.TransactionProcessorSteps.WhenIGetTheEstateSettlementReportForEstateForMerchantWithTheDateTheFollowingFeesAreSettled(this.TestingContext.AccessToken, settlementFeeDetailsList);
         }
 

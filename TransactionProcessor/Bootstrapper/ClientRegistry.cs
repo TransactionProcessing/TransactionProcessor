@@ -28,7 +28,11 @@ namespace TransactionProcessor.Bootstrapper
         public ClientRegistry()
         {
             this.AddHttpContextAccessor();
-            this.RegisterHttpClient<ISecurityServiceClient, SecurityServiceClient>();
+            Boolean httpClientIgnoreCertificateErrors =
+                String.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "IntegrationTest", StringComparison.OrdinalIgnoreCase) &&
+                ConfigurationReader.GetValueOrDefault<Boolean>("AppSettings",
+                    "HttpClientIgnoreCertificateErrors", false);
+            this.RegisterHttpClient<ISecurityServiceClient, SecurityServiceClient>(ignoreCertificateErrors: httpClientIgnoreCertificateErrors);
             this.RegisterHttpClient<IMessagingServiceClient, MessagingServiceClient>();
 
             this.AddSingleton<Func<String, String>>(serviceName => ConfigurationReader.GetBaseServerUri(serviceName).OriginalString);
