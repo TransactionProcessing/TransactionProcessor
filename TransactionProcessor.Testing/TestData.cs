@@ -733,11 +733,12 @@ namespace TransactionProcessor.Testing
                 ["SecurityConfiguration:ApiName"] = "ApiName",
                 ["AppSettings:EstateManagementApi"] = "http://127.0.0.1",
                 ["AppSettings:SecurityService"] = "http://127.0.0.1",
-                ["AppSettings:ContractProductFeeCacheExpiryInHours"] = "",
-                ["AppSettings:ContractProductFeeCacheEnabled"] = "",
+                ["AppSettings:ContractProductFeeCacheExpiryInHours"] = String.Empty,
+                ["AppSettings:ContractProductFeeCacheEnabled"] = String.Empty,
                 ["ConnectionStrings:HealthCheck"] = "HealthCheck",
-                ["ConnectionStrings:EstateReportingReadModel"] = "",
-                ["ConnectionStrings:TransactionProcessorReadModel"] = ""
+                ["ConnectionStrings:EstateReportingReadModel"] = String.Empty,
+                ["ConnectionStrings:TransactionProcessorReadModel"] = String.Empty,
+                ["OperatorConfiguration:PataPawaPostPay:Url"] = "http://127.0.0.1",
             };
 
         public static EstateResponse GetEmptyEstateResponse =>
