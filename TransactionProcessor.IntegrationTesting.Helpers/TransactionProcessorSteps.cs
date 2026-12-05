@@ -48,8 +48,10 @@ public class TransactionProcessorSteps
         this.AgencyBankingClient = agencyBankingClient;
     }
 
-    public async Task WhenIGetTheEstateSettlementReportForEstateForMerchantWithTheStartDateAndTheEndDateTheFollowingDataIsReturned(String accessToken, DateTime stateDate, DateTime endDate, ReqnrollExtensions.SettlementDetails expectedSettlementDetails)
+    public async Task<Guid> WhenIGetTheEstateSettlementReportForEstateForMerchantWithTheStartDateAndTheEndDateTheFollowingDataIsReturned(String accessToken, DateTime stateDate, DateTime endDate, ReqnrollExtensions.SettlementDetails expectedSettlementDetails)
     {
+        DataTransferObjects.Responses.Settlement.SettlementResponse? matchingSettlement = null;
+
         await Retry.For(async () => {
                 Result<List<DataTransferObjects.Responses.Settlement.SettlementResponse>> settlementList =
                     await this.TransactionProcessorClient.GetSettlements(accessToken,
@@ -62,14 +64,20 @@ public class TransactionProcessorSteps
                 settlementList.IsSuccess().ShouldBeTrue(settlementList.GetErrorMessage());
                 settlementList.Data.ShouldNotBeNull();
                 settlementList.Data.ShouldNotBeEmpty();
+                if (expectedSettlementDetails.MerchantId != Guid.Empty)
+                {
+                    settlementList.Data.Count.ShouldBe(1, $"Expected the merchant filter [{expectedSettlementDetails.MerchantId}] to return exactly one settlement.");
+                }
 
-                DataTransferObjects.Responses.Settlement.SettlementResponse? settlement =
+                matchingSettlement =
                     settlementList.Data.SingleOrDefault(s => s.SettlementDate == expectedSettlementDetails.SettlementDate &&
                                                              s.NumberOfFeesSettled == expectedSettlementDetails.NumberOfFeesSettled &&
                                                              s.ValueOfFeesSettled == expectedSettlementDetails.ValueOfFeesSettled && s.IsCompleted == expectedSettlementDetails.IsCompleted);
-
+                matchingSettlement.ShouldNotBeNull($"Expected a completed settlement for merchant [{expectedSettlementDetails.MerchantId}] on [{expectedSettlementDetails.SettlementDate:yyyy-MM-dd}] with [{expectedSettlementDetails.NumberOfFeesSettled}] fees totaling [{expectedSettlementDetails.ValueOfFeesSettled}].");
             },
             TimeSpan.FromMinutes(2));
+
+        return matchingSettlement!.SettlementId;
     }
 
     public async Task WhenIGetTheEstateSettlementReportForEstateForMerchantWithTheDateTheFollowingFeesAreSettled(String accessToken, List<ReqnrollExtensions.SettlementFeeDetails> settlementFeeDetailsList)

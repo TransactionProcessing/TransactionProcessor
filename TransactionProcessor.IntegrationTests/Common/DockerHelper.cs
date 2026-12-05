@@ -105,63 +105,63 @@ namespace TransactionProcessor.IntegrationTests.Common
             return base.SetupCallbackHandlerContainer();
         }
 
-        public override ContainerBuilder SetupTransactionProcessorContainer()
-        {
-            if (this.IntegrationTestCertificate is null)
-            {
-                throw new InvalidOperationException("Integration test certificate was not initialised before TransactionProcessor container setup.");
-            }
+        //public override ContainerBuilder SetupTransactionProcessorContainer()
+        //{
+        //    if (this.IntegrationTestCertificate is null)
+        //    {
+        //        throw new InvalidOperationException("Integration test certificate was not initialised before TransactionProcessor container setup.");
+        //    }
 
-            this.AdditionalVariables.Add(ContainerType.TransactionProcessor, new Dictionary<String, String>
-            {
-                ["OperatorConfiguration:AgencyBanking:Url"] = $"http://{this.TestHostContainerName}:{DockerPorts.TestHostPort}/api/agencybanking",
-                ["ServiceOptions:KestrelOptions:Path"] = this.IntegrationTestCertificate.GetContainerCertificatePath(),
-                ["ServiceOptions:KestrelOptions:Password"] = this.IntegrationTestCertificate.Password,
-                ["HealthMonitoring:Service:HealthUrl"] = "https://localhost:5002/healthui"
-            });
+        //    this.AdditionalVariables.Add(ContainerType.TransactionProcessor, new Dictionary<String, String>
+        //    {
+        //        ["OperatorConfiguration:AgencyBanking:Url"] = $"http://{this.TestHostContainerName}:{DockerPorts.TestHostPort}/api/agencybanking",
+        //        ["ServiceOptions:KestrelOptions:Path"] = this.IntegrationTestCertificate.GetContainerCertificatePath(),
+        //        ["ServiceOptions:KestrelOptions:Password"] = this.IntegrationTestCertificate.Password,
+        //        ["HealthMonitoring:Service:HealthUrl"] = "https://localhost:5002/healthui"
+        //    });
 
-            this.SkipHealthChecks = true;
-            Dictionary<String, String> environmentVariables = this.GetCommonEnvironmentVariables();
-            environmentVariables.Add("urls", $"https://*:{DockerPorts.TransactionProcessorDockerPort}");
-            environmentVariables.Add("AppSettings:SubscriptionFilter", "TransactionProcessor");
-            environmentVariables.Add("OperatorConfiguration:Safaricom:Url", $"http://{this.TestHostContainerName}:{DockerPorts.TestHostPort}/api/safaricom");
-            environmentVariables.Add("OperatorConfiguration:PataPawaPostPay:Url", $"http://{this.TestHostContainerName}:{DockerPorts.TestHostPort}/PataPawaPostPayService/basichttp");
-            environmentVariables.Add("OperatorConfiguration:PataPawaPrePay:Url", $"http://{this.TestHostContainerName}:{DockerPorts.TestHostPort}/api/patapawaprepay");
-            environmentVariables.Add("ConnectionStrings:TransactionProcessorReadModel", this.SetConnectionString("TransactionProcessorReadModel", this.UseSecureSqlServerDatabase));
+        //    this.SkipHealthChecks = true;
+        //    Dictionary<String, String> environmentVariables = this.GetCommonEnvironmentVariables();
+        //    environmentVariables.Add("urls", $"https://*:{DockerPorts.TransactionProcessorDockerPort}");
+        //    environmentVariables.Add("AppSettings:SubscriptionFilter", "TransactionProcessor");
+        //    environmentVariables.Add("OperatorConfiguration:Safaricom:Url", $"http://{this.TestHostContainerName}:{DockerPorts.TestHostPort}/api/safaricom");
+        //    environmentVariables.Add("OperatorConfiguration:PataPawaPostPay:Url", $"http://{this.TestHostContainerName}:{DockerPorts.TestHostPort}/PataPawaPostPayService/basichttp");
+        //    environmentVariables.Add("OperatorConfiguration:PataPawaPrePay:Url", $"http://{this.TestHostContainerName}:{DockerPorts.TestHostPort}/api/patapawaprepay");
+        //    environmentVariables.Add("ConnectionStrings:TransactionProcessorReadModel", this.SetConnectionString("TransactionProcessorReadModel", this.UseSecureSqlServerDatabase));
 
-            foreach (KeyValuePair<String, String> additionalVariable in this.GetAdditionalVariables(ContainerType.TransactionProcessor))
-            {
-                environmentVariables.Add(additionalVariable.Key, additionalVariable.Value);
-            }
+        //    foreach (KeyValuePair<String, String> additionalVariable in this.GetAdditionalVariables(ContainerType.TransactionProcessor))
+        //    {
+        //        environmentVariables.Add(additionalVariable.Key, additionalVariable.Value);
+        //    }
 
-            (String imageName, Boolean useLatest) imageDetails = this.GetImageDetails(ContainerType.TransactionProcessor).Data;
-            return new ContainerBuilder(imageDetails.imageName)
-                .WithName(this.TransactionProcessorContainerName)
-                .WithEnvironment(environmentVariables)
-                .MountHostFolder(this.HostTraceFolder)
-                .WithPortBinding(DockerPorts.TransactionProcessorDockerPort, true)
-                .WithResourceMapping(this.IntegrationTestCertificate.CertificateDirectory,
-                                     this.IntegrationTestCertificate.ContainerCertificateDirectory);
-        }
+        //    (String imageName, Boolean useLatest) imageDetails = this.GetImageDetails(ContainerType.TransactionProcessor).Data;
+        //    return new ContainerBuilder(imageDetails.imageName)
+        //        .WithName(this.TransactionProcessorContainerName)
+        //        .WithEnvironment(environmentVariables)
+        //        .MountHostFolder(this.HostTraceFolder)
+        //        .WithPortBinding(DockerPorts.TransactionProcessorDockerPort, true)
+        //        .WithResourceMapping(this.IntegrationTestCertificate.CertificateDirectory,
+        //                             this.IntegrationTestCertificate.ContainerCertificateDirectory);
+        //}
 
-        public override ContainerBuilder SetupMessagingServiceContainer()
-        {
-            if (this.IntegrationTestCertificate is null)
-            {
-                throw new InvalidOperationException("Integration test certificate was not initialised before MessagingService container setup.");
-            }
+        //public override ContainerBuilder SetupMessagingServiceContainer()
+        //{
+        //    if (this.IntegrationTestCertificate is null)
+        //    {
+        //        throw new InvalidOperationException("Integration test certificate was not initialised before MessagingService container setup.");
+        //    }
 
-            this.SkipHealthChecks = true;
-            this.AdditionalVariables[ContainerType.MessagingService] = new Dictionary<String, String>
-            {
-                ["MessagingService:Https:CertificatePath"] = this.IntegrationTestCertificate.GetContainerCertificatePath(),
-                ["MessagingService:Https:CertificatePassword"] = this.IntegrationTestCertificate.Password
-            };
+        //    this.SkipHealthChecks = true;
+        //    this.AdditionalVariables[ContainerType.MessagingService] = new Dictionary<String, String>
+        //    {
+        //        ["MessagingService:Https:CertificatePath"] = this.IntegrationTestCertificate.GetContainerCertificatePath(),
+        //        ["MessagingService:Https:CertificatePassword"] = this.IntegrationTestCertificate.Password
+        //    };
 
-            return base.SetupMessagingServiceContainer()
-                .WithResourceMapping(this.IntegrationTestCertificate.CertificateDirectory,
-                                     this.IntegrationTestCertificate.ContainerCertificateDirectory);
-        }
+        //    return base.SetupMessagingServiceContainer()
+        //        .WithResourceMapping(this.IntegrationTestCertificate.CertificateDirectory,
+        //                             this.IntegrationTestCertificate.ContainerCertificateDirectory);
+        //}
 
         public override Dictionary<String, String> GetCommonEnvironmentVariables()
         {
@@ -182,39 +182,52 @@ namespace TransactionProcessor.IntegrationTests.Common
             return base.SetupSecurityServiceContainer();
         }
 
+        public override ContainerBuilder SetupTransactionProcessorContainer()
+        {
+            if (!this.AdditionalVariables.TryGetValue(ContainerType.TransactionProcessor, out Dictionary<String, String> additionalVariables))
+            {
+                additionalVariables = new Dictionary<String, String>();
+                this.AdditionalVariables.Add(ContainerType.TransactionProcessor, additionalVariables);
+            }
+
+            additionalVariables["AppSettings:HttpClientIgnoreCertificateErrors"] = "true";
+
+            return base.SetupTransactionProcessorContainer();
+        }
+
         public override ContainerBuilder SetupFileProcessorContainer()
         {
             this.SkipHealthChecks = true;
             return base.SetupFileProcessorContainer();
         }
 
-        public override ContainerBuilder SetupTestHostContainer()
-        {
-            this.Trace("About to Start Test Hosts Container");
+        //public override ContainerBuilder SetupTestHostContainer()
+        //{
+        //    this.Trace("About to Start Test Hosts Container");
 
-            Dictionary<String, String> environmentVariables = this.GetCommonEnvironmentVariables();
-            environmentVariables.Add("ConnectionStrings:TestBankReadModel", this.SetConnectionString("TestBankReadModel", this.UseSecureSqlServerDatabase));
-            environmentVariables.Add("ConnectionStrings:PataPawaReadModel", this.SetConnectionString("PataPawaReadModel", this.UseSecureSqlServerDatabase));
-            environmentVariables.Add("ConnectionStrings:AgencyBankingReadModel", this.SetConnectionString("AgencyBankingReadModel", this.UseSecureSqlServerDatabase));
-            //environmentVariables.Add("ASPNETCORE_ENVIRONMENT", "IntegrationTest");
+        //    Dictionary<String, String> environmentVariables = this.GetCommonEnvironmentVariables();
+        //    environmentVariables.Add("ConnectionStrings:TestBankReadModel", this.SetConnectionString("TestBankReadModel", this.UseSecureSqlServerDatabase));
+        //    environmentVariables.Add("ConnectionStrings:PataPawaReadModel", this.SetConnectionString("PataPawaReadModel", this.UseSecureSqlServerDatabase));
+        //    environmentVariables.Add("ConnectionStrings:AgencyBankingReadModel", this.SetConnectionString("AgencyBankingReadModel", this.UseSecureSqlServerDatabase));
+        //    //environmentVariables.Add("ASPNETCORE_ENVIRONMENT", "IntegrationTest");
 
-            Dictionary<String, String> additionalEnvironmentVariables = this.GetAdditionalVariables(ContainerType.TestHost);
+        //    Dictionary<String, String> additionalEnvironmentVariables = this.GetAdditionalVariables(ContainerType.TestHost);
 
-            foreach (KeyValuePair<String, String> additionalEnvironmentVariable in additionalEnvironmentVariables)
-            {
-                environmentVariables.Add(additionalEnvironmentVariable.Key, additionalEnvironmentVariable.Value);
-            }
+        //    foreach (KeyValuePair<String, String> additionalEnvironmentVariable in additionalEnvironmentVariables)
+        //    {
+        //        environmentVariables.Add(additionalEnvironmentVariable.Key, additionalEnvironmentVariable.Value);
+        //    }
 
-            (String imageName, Boolean useLatest) imageDetails = this.GetImageDetails(ContainerType.TestHost).Data;
+        //    (String imageName, Boolean useLatest) imageDetails = this.GetImageDetails(ContainerType.TestHost).Data;
 
-            ContainerBuilder testHostContainer = new ContainerBuilder(imageDetails.imageName)
-                .WithName(this.TestHostContainerName)  // similar to WithName()
-                .WithEnvironment(environmentVariables)
-                .MountHostFolder(this.HostTraceFolder)
-                .WithPortBinding(DockerPorts.TestHostPort, true);
+        //    ContainerBuilder testHostContainer = new ContainerBuilder(imageDetails.imageName)
+        //        .WithName(this.TestHostContainerName)  // similar to WithName()
+        //        .WithEnvironment(environmentVariables)
+        //        .MountHostFolder(this.HostTraceFolder)
+        //        .WithPortBinding(DockerPorts.TestHostPort, true);
 
-            return testHostContainer;
-        }
+        //    return testHostContainer;
+        //}
 
         public override async Task CreateSubscriptions(CancellationToken cancellationToken){
             List<(String streamName, String groupName, Int32 maxRetries)> subscriptions = new();
@@ -297,7 +310,7 @@ namespace TransactionProcessor.IntegrationTests.Common
             // Setup the base address resolvers
             String SecurityServiceBaseAddressResolver(String api) => $"https://127.0.0.1:{this.SecurityServicePort}";
             String TransactionProcessorBaseAddressResolver(String api) => $"https://127.0.0.1:{this.TransactionProcessorPort}";
-            String TestHostServiceBaseAddressResolver(String api) => $"http://127.0.0.1:{this.TestHostServicePort}";
+            String TestHostServiceBaseAddressResolver(String api) => $"https://127.0.0.1:{this.TestHostServicePort}";
 
             HttpClientHandler clientHandler = new HttpClientHandler
                                               {
@@ -313,11 +326,11 @@ namespace TransactionProcessor.IntegrationTests.Common
             this.SecurityServiceClient = new SecurityServiceClient(SecurityServiceBaseAddressResolver, httpClient, Serialise, Deserialise);
             this.TransactionProcessorClient = new TransactionProcessorClient(TransactionProcessorBaseAddressResolver, httpClient, Serialise, Deserialise);
             this.TestHostHttpClient= new HttpClient(clientHandler);
-            this.TestHostHttpClient.BaseAddress = new Uri($"http://127.0.0.1:{this.TestHostServicePort}");
+            this.TestHostHttpClient.BaseAddress = new Uri($"https://127.0.0.1:{this.TestHostServicePort}");
             this.AgencyBankingClient = new AgencyBankingClient(TestHostServiceBaseAddressResolver, httpClient, Serialise_CamelCase, this.Deserialise_CamelCase);
 
             this.Trace("About to configure Test Bank");
-            String callbackUrl = $"http://{this.CallbackHandlerContainerName}:{DockerPorts.CallbackHandlerDockerPort}/api/callbacks";
+            String callbackUrl = $"https://{this.CallbackHandlerContainerName}:{DockerPorts.CallbackHandlerDockerPort}/api/callbacks";
             await this.ConfigureTestBank(DockerHelper.TestBankSortCode, DockerHelper.TestBankAccountNumber, callbackUrl);
             this.Trace("Test Bank Configured");
 
