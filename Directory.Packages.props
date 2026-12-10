@@ -8,14 +8,14 @@
     <PackageVersion Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0" />
     <PackageVersion Include="AspNetCore.HealthChecks.UI.InMemory.Storage" Version="9.0.0" />
     <PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="9.0.0" />
-    <PackageVersion Include="CallbackHandler.DataTransferObjects" Version="2026.11.2.184" />
-    <PackageVersion Include="TransactionProcessing.ClientProxyBase" Version="2026.12.1" />
+    <PackageVersion Include="CallbackHandler.DataTransferObjects" Version="2026.11.2.185" />
+    <PackageVersion Include="TransactionProcessing.ClientProxyBase" Version="2026.12.3" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="coverlet.msbuild" Version="10.1.1" />
     <PackageVersion Include="Ductus.FluentDocker" Version="2.85.0" />
     <PackageVersion Include="EventStoreProjections" Version="2023.12.3" />
-    <PackageVersion Include="FileProcessor.File.DomainEvents" Version="2026.11.2.205" />
-    <PackageVersion Include="FileProcessor.FileImportLog.DomainEvents" Version="2026.11.2.205" />
+    <PackageVersion Include="FileProcessor.File.DomainEvents" Version="2026.11.2.206" />
+    <PackageVersion Include="FileProcessor.FileImportLog.DomainEvents" Version="2026.11.2.206" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="HealthMonitoring.Client" Version="2026.11.2.79" />
     <PackageVersion Include="Lamar" Version="16.0.0" />
@@ -61,15 +61,16 @@
     <PackageVersion Include="Reqnroll.NUnit" Version="3.3.4" />
     <PackageVersion Include="Reqnroll.Tools.MsBuild.Generation" Version="3.3.4" />
     <PackageVersion Include="RichardSzalay.MockHttp" Version="7.1.0" />
-    <PackageVersion Include="SecurityService.Client" Version="2026.11.2.224" />
-    <PackageVersion Include="SecurityService.IntegrationTesting.Helpers" Version="2026.11.2.224" />
+    <PackageVersion Include="SecurityService.Client" Version="2026.11.2.225" />
+    <PackageVersion Include="SecurityService.IntegrationTesting.Helpers" Version="2026.11.2.225" />
     <PackageVersion Include="Sentry.AspNetCore" Version="7.0.1" />
-    <PackageVersion Include="TransactionProcessing.Shared" Version="2026.12.1" />
-    <PackageVersion Include="TransactionProcessing.Shared.DomainDrivenDesign" Version="2026.12.1" />
-    <PackageVersion Include="TransactionProcessing.Shared.EventStore" Version="2026.12.1" />
-    <PackageVersion Include="TransactionProcessing.Shared.IntegrationTesting" Version="2026.12.1" />
-    <PackageVersion Include="TransactionProcessing.UnionResults" Version="2026.12.1" />
-    <PackageVersion Include="TransactionProcessing.UnionResults.AspNetCore" Version="2026.12.1" />
+    <PackageVersion Include="TransactionProcessing.ConfigurationService" Version="2026.12.3" />
+    <PackageVersion Include="TransactionProcessing.Shared" Version="2026.12.3" />
+    <PackageVersion Include="TransactionProcessing.Shared.DomainDrivenDesign" Version="2026.12.3" />
+    <PackageVersion Include="TransactionProcessing.Shared.EventStore" Version="2026.12.3" />
+    <PackageVersion Include="TransactionProcessing.Shared.IntegrationTesting" Version="2026.12.3" />
+    <PackageVersion Include="TransactionProcessing.UnionResults" Version="2026.12.3" />
+    <PackageVersion Include="TransactionProcessing.UnionResults.AspNetCore" Version="2026.12.3" />
     <PackageVersion Include="SharpCompress" Version="0.50.10" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="SkiaSharp" Version="4.157.0" />
@@ -83,9 +84,9 @@
     <PackageVersion Include="System.ServiceModel.Http" Version="10.1.0" />
     <PackageVersion Include="System.ServiceModel.NetTcp" Version="10.1.0" />
     <PackageVersion Include="System.ServiceModel.Security" Version="6.0.0" />
-    <PackageVersion Include="TestHosts.Clients" Version="2026.11.2.106" />
-    <PackageVersion Include="TransactionProcessing.ApiDefaults" Version="2026.12.1" />
-    <PackageVersion Include="TransactionProcessing.CertificateDefaults" Version="2026.12.1" />
+    <PackageVersion Include="TestHosts.Clients" Version="2026.11.2.108" />
+    <PackageVersion Include="TransactionProcessing.ApiDefaults" Version="2026.12.3" />
+    <PackageVersion Include="TransactionProcessing.CertificateDefaults" Version="2026.12.3" />
     <PackageVersion Include="xunit.v3" Version="4.0.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
     <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.0" />

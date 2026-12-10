@@ -38,6 +38,7 @@
 	  <PackageReference Include="prometheus-net" />
 	  <PackageReference Include="prometheus-net.AspNetCore" />
     <PackageReference Include="SecurityService.Client" />
+    <PackageReference Include="TransactionProcessing.ConfigurationService" />
     <PackageReference Include="TransactionProcessing.Shared" />
     <PackageReference Include="TransactionProcessing.Shared.EventStore" />
       <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
@@ -83,12 +84,6 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Update="appsettings.development.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Update="hosting.development.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Update="hosting.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
