@@ -94,24 +94,36 @@ namespace TransactionProcessor.IntegrationTests.Common
                 responseMessage.IsSuccessStatusCode.ShouldBeTrue();
             });
         }
-        public override ContainerBuilder SetupCallbackHandlerContainer()
-        {
-            this.SkipHealthChecks = false;
-            this.AdditionalVariables[ContainerType.CallbackHandler] = new Dictionary<String, String>
-            {
-                ["ASPNETCORE_ENVIRONMENT"] = "IntegrationTest"
-            };
 
-            return base.SetupCallbackHandlerContainer();
+        public override Dictionary<String, String> GetAdditionalVariables(ContainerType containerType) {
+            Dictionary<String, String> variables = base.GetAdditionalVariables(containerType);
+            if (containerType == ContainerType.CallbackHandler) {
+                variables["ASPNETCORE_ENVIRONMENT"] = "IntegrationTest";
+            }
+
+            variables["CONFIG_SERVICE_URL"] = $"https://{this.ConfigServiceContainerName}:{DockerPorts.ConfigServiceDockerPort}";
+
+            return variables;
         }
 
-        public override Dictionary<String, String> GetCommonEnvironmentVariables()
-        {
-            Dictionary<String, String> environmentVariables = base.GetCommonEnvironmentVariables();
-            environmentVariables["AppSettings:TransactionProcessorApi"] = $"https://{this.TransactionProcessorContainerName}:{DockerPorts.TransactionProcessorDockerPort}";
-            environmentVariables["AppSettings:MessagingServiceApi"] = $"https://{this.MessagingServiceContainerName}:{DockerPorts.MessagingServiceDockerPort}";
-            return environmentVariables;
-        }
+        //public override ContainerBuilder SetupCallbackHandlerContainer()
+        //{
+        //    this.SkipHealthChecks = false;
+        //    this.AdditionalVariables[ContainerType.CallbackHandler] = new Dictionary<String, String>
+        //    {
+        //        ["ASPNETCORE_ENVIRONMENT"] = "IntegrationTest"
+        //    };
+
+        //    return base.SetupCallbackHandlerContainer();
+        //}
+
+        //public override Dictionary<String, String> GetCommonEnvironmentVariables()
+        //{
+        //    Dictionary<String, String> environmentVariables = base.GetCommonEnvironmentVariables();
+        //    environmentVariables["AppSettings:TransactionProcessorApi"] = $"https://{this.TransactionProcessorContainerName}:{DockerPorts.TransactionProcessorDockerPort}";
+        //    environmentVariables["AppSettings:MessagingServiceApi"] = $"https://{this.MessagingServiceContainerName}:{DockerPorts.MessagingServiceDockerPort}";
+        //    return environmentVariables;
+        //}
 
         public override ContainerBuilder SetupSecurityServiceContainer()
         {
@@ -176,26 +188,6 @@ namespace TransactionProcessor.IntegrationTests.Common
         }
 
         public String AccessToken;
-
-        protected override IReadOnlyList<IReadOnlyList<DockerServices>> GetStartupGroups()
-        {
-            return new IReadOnlyList<DockerServices>[]
-            {
-                new[] { DockerServices.SqlServer },
-                new[] { DockerServices.KurrentDb },
-                new[] { DockerServices.SubscriptionService },
-                new[] { DockerServices.MessagingService },
-                new[] { DockerServices.SecurityService },
-                new[] { DockerServices.CallbackHandler },
-                new[] { DockerServices.TestHost },
-                new[] { DockerServices.TransactionProcessor },
-                new[] { DockerServices.FileProcessor },
-                new[] { DockerServices.TransactionProcessorAcl },
-                new[] { DockerServices.ConfigurationHost },
-                new[] { DockerServices.EstateReporting },
-                new[] { DockerServices.EstateManagementUI }
-            };
-        }
 
         /// <summary>
         /// Starts the containers for scenario run.
