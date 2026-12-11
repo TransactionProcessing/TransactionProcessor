@@ -2,16 +2,18 @@ using TransactionProcessing.Shared.EventStore.SubscriptionWorker;
 
 namespace TransactionProcessor.Bootstrapper
 {
-    using TransactionProcessing.ClientProxyBase;
     using Lamar;
     using MessagingService.Client;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
     using SecurityService.Client;
-    using TransactionProcessing.Shared.General;
-    using TransactionProcessing.Shared.Serialisation;
     using System;
     using System.Diagnostics.CodeAnalysis;
     using System.Net.Http;
+    using TransactionProcessing.ClientProxyBase;
+    using TransactionProcessing.Shared.General;
+    using TransactionProcessing.Shared.Serialisation;
 
     /// <summary>
     /// 
@@ -25,15 +27,13 @@ namespace TransactionProcessor.Bootstrapper
         /// <summary>
         /// Initializes a new instance of the <see cref="ClientRegistry"/> class.
         /// </summary>
-        public ClientRegistry()
+        public ClientRegistry(IWebHostEnvironment environment)
         {
             this.AddHttpContextAccessor();
-            Boolean httpClientIgnoreCertificateErrors =
-                String.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "IntegrationTest", StringComparison.OrdinalIgnoreCase) &&
-                ConfigurationReader.GetValueOrDefault<Boolean>("AppSettings",
-                    "HttpClientIgnoreCertificateErrors", false);
+            Boolean httpClientIgnoreCertificateErrors = environment.IsEnvironment("IntegrationTest");
+            
             this.RegisterHttpClient<ISecurityServiceClient, SecurityServiceClient>(ignoreCertificateErrors: httpClientIgnoreCertificateErrors);
-            this.RegisterHttpClient<IMessagingServiceClient, MessagingServiceClient>();
+            this.RegisterHttpClient<IMessagingServiceClient, MessagingServiceClient>(ignoreCertificateErrors: httpClientIgnoreCertificateErrors);
 
             this.AddSingleton<Func<String, String>>(serviceName => ConfigurationReader.GetBaseServerUri(serviceName).OriginalString);
         }

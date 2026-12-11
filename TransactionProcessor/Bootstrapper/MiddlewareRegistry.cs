@@ -82,7 +82,7 @@ namespace TransactionProcessor.Bootstrapper
                 .AddValidation(options =>
                 {
                     // Same as your Authority
-                    options.SetIssuer(new Uri(ConfigurationReader.GetValue("SecurityConfiguration", "Authority")));
+                    options.SetIssuer(new Uri(ConfigurationReader.GetValue("AppSettings", "SecurityService")));
 
                     // Enables discovery and HTTP backchannel support
                     options.UseSystemNetHttp()
