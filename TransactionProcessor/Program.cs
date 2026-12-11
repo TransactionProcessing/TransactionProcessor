@@ -135,6 +135,7 @@ public partial class Program
         app.UseAuthorization();
         app.UseMetricServer();
         ConfigureEndpoints(app);
+        app.MapConfigurationEndpoint(trackedProviders);
         app.PreWarm();
         TraceLoadedTokenAssemblies();
         app.UseApiDefaults();
