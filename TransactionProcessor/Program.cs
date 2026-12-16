@@ -29,7 +29,6 @@ using System.Net.Http;
 using TransactionProcessing.Shared.EventStore.Aggregate;
 using TransactionProcessing.Shared.Extensions;
 using TransactionProcessing.ApiDefaults;
-using TransactionProcessing.CertificateDefaults;
 using TransactionProcessing.ConfigurationService;
 
 namespace TransactionProcessor;
@@ -63,10 +62,6 @@ public partial class Program
         });
 
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-        builder.WebHost.ConfigureTransactionProcessingHttps();
-        builder.WebHost.ConfigureKestrel(options => {
-            options.ListenAnyIP(5002, listenOptions => listenOptions.UseHttps());
-        });
         builder.Host.UseWindowsService();
         builder.Host.UseLamar();
 
@@ -100,7 +95,10 @@ public partial class Program
         });
         builder.Configuration.AddEnvironmentVariables();
 
-        builder.WebHost.ConfigureTransactionProcessingHttps();
+        HttpsConfiguration.Configure(builder);
+        builder.WebHost.ConfigureKestrel(options => {
+            options.ListenAnyIP(5002, listenOptions => listenOptions.UseHttps());
+        });
 
 
         IConfigurationRoot configuration = builder.Configuration;
