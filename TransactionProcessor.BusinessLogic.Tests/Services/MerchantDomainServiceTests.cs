@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Imposter;
 using Imposter.Abstractions;
 using SecurityService.Client;
+using TransactionProcessing.Pagination;
 using SecurityService.DataTransferObjects;
 using TransactionProcessing.Shared.DomainDrivenDesign.EventSourcing;
 using TransactionProcessing.Shared.EventStore.Aggregate;
@@ -32,6 +33,8 @@ using AssignOperatorRequest = TransactionProcessor.DataTransferObjects.Requests.
 namespace TransactionProcessor.BusinessLogic.Tests.Services;
 
 public class MerchantDomainServiceTests {
+        private static PagedResponse<UserResponse> UserPage(IReadOnlyList<UserResponse> items) => new(items, 1, 100, items.Count, 1);
+
     private readonly IAggregateServiceImposter AggregateService;
     
     private readonly ISecurityServiceClientImposter SecurityServiceClient;
@@ -281,12 +284,12 @@ public class MerchantDomainServiceTests {
             .CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
             .ReturnsAsync(Results.Ok());
         this.SecurityServiceClient
-            .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Results.Ok(new List<UserResponse>() {
+            .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+            .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse>() {
                 new UserResponse {
                     UserId = "FA077CE3-B915-4048-88E3-9B500699317F"
                 }
-            }));
+            })));
 
         var result = await this.DomainService.CreateMerchantUser(TestData.Commands.CreateMerchantUserCommand, TestContext.Current.CancellationToken);
         result.IsSuccess().ShouldBeTrue();
@@ -365,7 +368,7 @@ public class MerchantDomainServiceTests {
             .CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
             .ReturnsAsync(Results.Ok());
         this.SecurityServiceClient
-            .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
+            .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
             .ReturnsAsync(new Error(ErrorType.Failure, "Test failure"));
 
         var result = await this.DomainService.CreateMerchantUser(TestData.Commands.CreateMerchantUserCommand, TestContext.Current.CancellationToken);
@@ -388,10 +391,10 @@ public class MerchantDomainServiceTests {
             .CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
             .ReturnsAsync(Results.Ok());
         this.SecurityServiceClient
-            .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Results.Ok(new List<UserResponse> {
+            .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+            .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse> {
                 null
-            }));
+            })));
 
         var result = await this.DomainService.CreateMerchantUser(TestData.Commands.CreateMerchantUserCommand, TestContext.Current.CancellationToken);
         result.IsSuccess().ShouldBeFalse();
@@ -1437,8 +1440,8 @@ public class MerchantDomainServiceTests {
             .ReturnsAsync(Results.Ok(TestData.Aggregates.CreatedMerchantAggregate()));
         this.SecurityServiceClient.CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
             .ReturnsAsync(Results.Ok());
-        this.SecurityServiceClient.GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Results.Ok(new List<UserResponse> { new UserResponse { UserId = "FA077CE3-B915-4048-88E3-9B500699317F" } }));
+        this.SecurityServiceClient.GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+            .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse> { new UserResponse { UserId = "FA077CE3-B915-4048-88E3-9B500699317F" } })));
         this.AggregateService.Save(Arg<MerchantAggregate>.Any(), Arg<CancellationToken>.Any())
             .ReturnsAsync(new Error(ErrorType.Failure, "Test failure"));
 
