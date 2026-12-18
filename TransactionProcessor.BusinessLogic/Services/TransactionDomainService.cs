@@ -612,7 +612,7 @@ namespace TransactionProcessor.BusinessLogic.Services{
                 
                 Logger.LogInformation("Starting ProcessSaleTransaction for TransactionId {TransactionId}", transactionId);
 
-                Result<TransactionAggregate> transactionResult = await GetTransactionAggregate(command, transactionId, cancellationToken);
+                Result<TransactionAggregate> transactionResult = await GetTransactionAggregate(transactionId, cancellationToken);
                 if (transactionResult.IsSuccess() == false)
                     return ResultHelpers.CreateFailure(transactionResult);
 
@@ -726,9 +726,8 @@ namespace TransactionProcessor.BusinessLogic.Services{
             });
         }
 
-        private async Task<Result<TransactionAggregate>> GetTransactionAggregate(TransactionCommands.ProcessSaleTransactionCommand command,
-                                                                                 Guid transactionId, 
-                                                                                      CancellationToken cancellationToken) {
+        private async Task<Result<TransactionAggregate>> GetTransactionAggregate(Guid transactionId, 
+                                                                                 CancellationToken cancellationToken) {
             Logger.LogDebug("Fetching TransactionAggregate for TransactionId {TransactionId}", transactionId);
 
             Result<TransactionAggregate> result = await DomainServiceHelper.GetAggregateOrFailure(ct => AggregateService.GetLatest<TransactionAggregate>(transactionId, ct), transactionId, cancellationToken, false);
