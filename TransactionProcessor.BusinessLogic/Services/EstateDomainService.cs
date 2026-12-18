@@ -162,7 +162,7 @@ namespace TransactionProcessor.BusinessLogic.Services
             if (userDetailsResult.IsSuccess() == false)
                 return ResultHelpers.CreateFailure(userDetailsResult);
 
-            UserResponse user = userDetailsResult.Data.SingleOrDefault();
+            UserResponse user = userDetailsResult.Data.Items.SingleOrDefault();
             if (user == null)
                 return new Error(ErrorType.Failure, $"Unable to get user details for username {createUserRequest.EmailAddress}");
 
