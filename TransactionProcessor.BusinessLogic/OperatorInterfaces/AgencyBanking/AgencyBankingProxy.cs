@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 using TransactionProcessing.Shared.Logger;
 using TransactionProcessing.Shared.Serialisation;
 using TransactionProcessing.UnionResults;
@@ -21,6 +22,8 @@ namespace TransactionProcessor.BusinessLogic.OperatorInterfaces.AgencyBanking
     public class AgencyBankingProxy:IOperatorProxy
 
     {
+        private const String SuccessResponseMessage = "SUCCESS";
+        private const String SuccessResponseCode = "0000";
         private readonly HttpClient HttpClient;
         private readonly AgencyBankingConfiguration Configuration;
         private static SerialiserOptions SerialiserOptions = new(SerialiserPropertyFormat.CamelCase);
@@ -31,7 +34,7 @@ namespace TransactionProcessor.BusinessLogic.OperatorInterfaces.AgencyBanking
 
         public async Task<Result<OperatorResponse>> ProcessLogonMessage(CancellationToken cancellationToken) {
             Logger.LogInformation("AgencyBanking logon requested");
-            return Results.Ok(new OperatorResponse { IsSuccessful = true, ResponseCode = "0000", ResponseMessage = "SUCCESS" });
+            return Results.Ok(new OperatorResponse { IsSuccessful = true, ResponseCode = SuccessResponseCode, ResponseMessage = SuccessResponseMessage });
         }
 
         public async Task<Result<OperatorResponse>> ProcessSaleMessage(Guid transactionId,
@@ -139,8 +142,8 @@ namespace TransactionProcessor.BusinessLogic.OperatorInterfaces.AgencyBanking
             OperatorResponse operatorResponse = new()
             {
                 IsSuccessful = true,
-                ResponseCode = "0000",
-                ResponseMessage = "SUCCESS",
+                ResponseCode = SuccessResponseCode,
+                ResponseMessage = SuccessResponseMessage,
                 AdditionalTransactionResponseMetadata = new Dictionary<String, String>()
             };
 
@@ -177,7 +180,7 @@ namespace TransactionProcessor.BusinessLogic.OperatorInterfaces.AgencyBanking
             List<OperatorStatementLine> statementLines = miniStatementResponse.Transactions.Select(line => new OperatorStatementLine { Amount = line.Amount, TransactionDate = line.TransactionDate, TransactionType = line.TransactionType }).ToList();
 
 
-            OperatorResponse operatorResponse = new() { IsSuccessful = true, ResponseCode = "0000", ResponseMessage = "SUCCESS", AdditionalTransactionResponseMetadata = new Dictionary<String, String>() };
+            OperatorResponse operatorResponse = new() { IsSuccessful = true, ResponseCode = SuccessResponseCode, ResponseMessage = SuccessResponseMessage, AdditionalTransactionResponseMetadata = new Dictionary<String, String>() };
 
             operatorResponse.AdditionalTransactionResponseMetadata.Add("StatementLines", StringSerialiser.Serialise(statementLines));
 
@@ -230,8 +233,8 @@ namespace TransactionProcessor.BusinessLogic.OperatorInterfaces.AgencyBanking
             OperatorResponse operatorResponse = new()
             {
                 IsSuccessful = true,
-                ResponseCode = "0000",
-                ResponseMessage = "SUCCESS",
+                ResponseCode = SuccessResponseCode,
+                ResponseMessage = SuccessResponseMessage,
                 AdditionalTransactionResponseMetadata = new Dictionary<String, String>()
             };
             
@@ -272,7 +275,7 @@ namespace TransactionProcessor.BusinessLogic.OperatorInterfaces.AgencyBanking
 
             OperatorResponse operatorResponse = new() {
                 IsSuccessful = true,
-                ResponseCode = "0000",
+                ResponseCode = SuccessResponseCode,
                 ResponseMessage = balanceEnquiryResponse.ResponseMessage,
                 AdditionalTransactionResponseMetadata = new Dictionary<String, String>()
             };
