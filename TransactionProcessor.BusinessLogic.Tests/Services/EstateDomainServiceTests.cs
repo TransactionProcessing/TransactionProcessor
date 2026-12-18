@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Imposter.Abstractions;
 using SecurityService.Client;
+using TransactionProcessing.Pagination;
 using SecurityService.DataTransferObjects;
 using TransactionProcessing.Shared.DomainDrivenDesign.EventSourcing;
 using TransactionProcessing.Shared.EventStore.Aggregate;
@@ -24,6 +25,8 @@ using Xunit;
 namespace TransactionProcessor.BusinessLogic.Tests.Services
 {
     public class EstateDomainServiceTests {
+        private static PagedResponse<UserResponse> UserPage(IReadOnlyList<UserResponse> items) => new(items, 1, 100, items.Count, 1);
+
         private EstateDomainService DomainService;
         private IAggregateServiceImposter AggregateService;
         private ISecurityServiceClientImposter SecurityServiceClient;
@@ -90,12 +93,12 @@ namespace TransactionProcessor.BusinessLogic.Tests.Services
                 .CreateUser(Arg<String>.Any(),Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
                 .ReturnsAsync(Results.Ok());
             this.SecurityServiceClient
-                .GetUsers(Arg<String>.Any(),Arg<String>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Results.Ok(new List<UserResponse>() {
+                .GetUsers(Arg<String>.Any(),Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+                .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse>() {
                     new UserResponse {
                         UserId = "FA077CE3-B915-4048-88E3-9B500699317F"
                     }
-                }));
+                })));
 
             Result result = await this.DomainService.CreateEstateUser(TestData.Commands.CreateEstateUserCommand, TestContext.Current.CancellationToken);
             result.IsSuccess().ShouldBeTrue();
@@ -119,12 +122,12 @@ namespace TransactionProcessor.BusinessLogic.Tests.Services
                     .ReturnsAsync(Results.Ok())
                     .Callback((token, request, _) => { capturedRequest = request; return Task.CompletedTask; });
                 this.SecurityServiceClient
-                    .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
-                    .ReturnsAsync(Results.Ok(new List<UserResponse>() {
+                    .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+                    .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse>() {
                         new UserResponse {
                             UserId = "FA077CE3-B915-4048-88E3-9B500699317F"
                         }
-                    }));
+                    })));
 
                 Result result = await this.DomainService.CreateEstateUser(TestData.Commands.CreateEstateUserCommand, TestContext.Current.CancellationToken);
 
@@ -150,12 +153,12 @@ namespace TransactionProcessor.BusinessLogic.Tests.Services
                 .CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
                 .ReturnsAsync(new Error(ErrorType.Failure, "Test failure"));
             this.SecurityServiceClient
-                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Results.Ok(new List<UserResponse>() {
+                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+                .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse>() {
                     new UserResponse {
                         UserId = "FA077CE3-B915-4048-88E3-9B500699317F"
                     }
-                }));
+                })));
 
             Result result = await this.DomainService.CreateEstateUser(TestData.Commands.CreateEstateUserCommand, TestContext.Current.CancellationToken);
             result.IsSuccess().ShouldBeFalse();
@@ -173,7 +176,7 @@ namespace TransactionProcessor.BusinessLogic.Tests.Services
                 .CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
                 .ReturnsAsync(Results.Ok());
             this.SecurityServiceClient
-                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
+                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
                 .ReturnsAsync(new Error(ErrorType.Failure, "Test failure"));
 
             Result result = await this.DomainService.CreateEstateUser(TestData.Commands.CreateEstateUserCommand, TestContext.Current.CancellationToken);
@@ -192,10 +195,10 @@ namespace TransactionProcessor.BusinessLogic.Tests.Services
                 .CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
                 .ReturnsAsync(Results.Ok());
             this.SecurityServiceClient
-                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Results.Ok(new List<UserResponse>() {
+                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+                .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse>() {
                     null
-                }));
+                })));
 
             Result result = await this.DomainService.CreateEstateUser(TestData.Commands.CreateEstateUserCommand, TestContext.Current.CancellationToken);
             result.IsSuccess().ShouldBeFalse();
@@ -211,12 +214,12 @@ namespace TransactionProcessor.BusinessLogic.Tests.Services
                 .CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
                 .ReturnsAsync(Results.Ok());
             this.SecurityServiceClient
-                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Results.Ok(new List<UserResponse>() {
+                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+                .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse>() {
                     new UserResponse {
                         UserId = "FA077CE3-B915-4048-88E3-9B500699317F"
                     }
-                }));
+                })));
 
             Result result = await this.DomainService.CreateEstateUser(TestData.Commands.CreateEstateUserCommand, TestContext.Current.CancellationToken);
             result.IsSuccess().ShouldBeFalse();
@@ -234,12 +237,12 @@ namespace TransactionProcessor.BusinessLogic.Tests.Services
                 .CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
                 .ReturnsAsync(Results.Ok());
             this.SecurityServiceClient
-                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Results.Ok(new List<UserResponse>() {
+                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+                .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse>() {
                     new UserResponse {
                         UserId = "FA077CE3-B915-4048-88E3-9B500699317F"
                     }
-                }));
+                })));
 
             Result result = await this.DomainService.CreateEstateUser(TestData.Commands.CreateEstateUserCommand, TestContext.Current.CancellationToken);
             result.IsSuccess().ShouldBeFalse();
@@ -257,12 +260,12 @@ namespace TransactionProcessor.BusinessLogic.Tests.Services
                 .CreateUser(Arg<String>.Any(), Arg<CreateUserRequest>.Any(), Arg<CancellationToken>.Any())
                 .ReturnsAsync(Results.Ok());
             this.SecurityServiceClient
-                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Results.Ok(new List<UserResponse>() {
+                .GetUsers(Arg<String>.Any(), Arg<String>.Any(), Arg<CancellationToken>.Any(), Arg<Int32>.Any(), Arg<Int32>.Any())
+                .ReturnsAsync(Results.Ok(UserPage(new List<UserResponse>() {
                     new UserResponse {
                         UserId = "FA077CE3-B915-4048-88E3-9B500699317F"
                     }
-                }));
+                })));
 
             Result result = await this.DomainService.CreateEstateUser(TestData.Commands.CreateEstateUserCommand, TestContext.Current.CancellationToken);
             result.IsSuccess().ShouldBeFalse();
