@@ -96,9 +96,6 @@ public partial class Program
         builder.Configuration.AddEnvironmentVariables();
 
         HttpsConfiguration.Configure(builder);
-        builder.WebHost.ConfigureKestrel(options => {
-            options.ListenAnyIP(5002, listenOptions => listenOptions.UseHttps());
-        });
 
 
         IConfigurationRoot configuration = builder.Configuration;

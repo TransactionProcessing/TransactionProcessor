@@ -116,7 +116,7 @@ namespace TransactionProcessor.BusinessLogic.Services
 
                     Result saveResult = await this.AggregateService.Save(transactionAggregate, cancellationToken);
                     if (saveResult.IsSuccess() == false)
-                        return ResultHelpers.CreateFailure(saveResult);
+                        failedResults.Add(saveResult);
                 }
                 catch (Exception ex) {
                     Logger.LogError(ex,$"Failed to process transaction {feeToSettle.transactionId} for settlement {settlementId}");
