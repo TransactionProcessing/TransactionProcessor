@@ -65,10 +65,10 @@
     <PackageVersion Include="SecurityService.IntegrationTesting.Helpers" Version="2026.11.2.230" />
     <PackageVersion Include="Sentry.AspNetCore" Version="7.0.1" />
     <PackageVersion Include="TransactionProcessing.ConfigurationService" Version="2026.12.5" />
-    <PackageVersion Include="TransactionProcessing.Shared" Version="2026.12.5" />
-    <PackageVersion Include="TransactionProcessing.Shared.DomainDrivenDesign" Version="2026.12.5" />
-    <PackageVersion Include="TransactionProcessing.Shared.EventStore" Version="2026.12.5" />
-    <PackageVersion Include="TransactionProcessing.Shared.IntegrationTesting" Version="2026.12.5" />
+    <PackageVersion Include="TransactionProcessing.Shared" Version="2026.12.6" />
+    <PackageVersion Include="TransactionProcessing.Shared.DomainDrivenDesign" Version="2026.12.6" />
+    <PackageVersion Include="TransactionProcessing.Shared.EventStore" Version="2026.12.6" />
+    <PackageVersion Include="TransactionProcessing.Shared.IntegrationTesting" Version="2026.12.6" />
     <PackageVersion Include="TransactionProcessing.UnionResults" Version="2026.12.5" />
     <PackageVersion Include="TransactionProcessing.UnionResults.AspNetCore" Version="2026.12.5" />
     <PackageVersion Include="SharpCompress" Version="0.50.10" />
