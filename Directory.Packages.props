@@ -9,7 +9,7 @@
     <PackageVersion Include="AspNetCore.HealthChecks.UI.InMemory.Storage" Version="9.0.0" />
     <PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="9.0.0" />
     <PackageVersion Include="CallbackHandler.DataTransferObjects" Version="2026.11.2.187" />
-    <PackageVersion Include="TransactionProcessing.ClientProxyBase" Version="2026.12.6" />
+    <PackageVersion Include="TransactionProcessing.ClientProxyBase" Version="2026.12.7" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="coverlet.msbuild" Version="10.1.1" />
     <PackageVersion Include="Ductus.FluentDocker" Version="2.85.0" />
@@ -65,11 +65,11 @@
     <PackageVersion Include="SecurityService.IntegrationTesting.Helpers" Version="2026.11.2.230" />
     <PackageVersion Include="Sentry.AspNetCore" Version="7.0.1" />
     <PackageVersion Include="TransactionProcessing.ConfigurationService" Version="2026.12.5" />
-    <PackageVersion Include="TransactionProcessing.Shared" Version="2026.12.6" />
-    <PackageVersion Include="TransactionProcessing.Shared.DomainDrivenDesign" Version="2026.12.6" />
-    <PackageVersion Include="TransactionProcessing.Shared.EventStore" Version="2026.12.6" />
-    <PackageVersion Include="TransactionProcessing.Shared.IntegrationTesting" Version="2026.12.6" />
-    <PackageVersion Include="TransactionProcessing.UnionResults" Version="2026.12.6" />
+    <PackageVersion Include="TransactionProcessing.Shared" Version="2026.12.7" />
+    <PackageVersion Include="TransactionProcessing.Shared.DomainDrivenDesign" Version="2026.12.7" />
+    <PackageVersion Include="TransactionProcessing.Shared.EventStore" Version="2026.12.7" />
+    <PackageVersion Include="TransactionProcessing.Shared.IntegrationTesting" Version="2026.12.7" />
+    <PackageVersion Include="TransactionProcessing.UnionResults" Version="2026.12.7" />
     <PackageVersion Include="TransactionProcessing.UnionResults.AspNetCore" Version="2026.12.5" />
     <PackageVersion Include="SharpCompress" Version="0.50.10" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
@@ -86,7 +86,7 @@
     <PackageVersion Include="System.ServiceModel.Security" Version="6.0.0" />
     <PackageVersion Include="TestHosts.Clients" Version="2026.11.2.110" />
     <PackageVersion Include="TransactionProcessing.ApiDefaults" Version="2026.12.5" />
-    <PackageVersion Include="TransactionProcessing.CertificateDefaults" Version="2026.12.5" />
+    <PackageVersion Include="TransactionProcessing.CertificateDefaults" Version="2026.12.7" />
     <PackageVersion Include="xunit.v3" Version="4.0.0" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
     <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.0" />
