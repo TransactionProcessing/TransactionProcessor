@@ -66,24 +66,11 @@ internal static class SaleTransactionDiagnostics
 
         await Capture("Subscription SQL", async token =>
         {
-            var inspect = new ProcessStartInfo("docker")
-            {
-                RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false
-            };
-            inspect.ArgumentList.Add("inspect");
-            inspect.ArgumentList.Add("--format");
-            inspect.ArgumentList.Add("{{(index (index .NetworkSettings.Ports \"1433/tcp\") 0).HostPort}}");
-            inspect.ArgumentList.Add($"sqlserver{helper.TestId:N}");
-            using var inspection = Process.Start(inspect) ?? throw new InvalidOperationException("Could not inspect SQL container.");
-            var portText = await inspection.StandardOutput.ReadToEndAsync(token);
-            await inspection.WaitForExitAsync(token);
-            if (!int.TryParse(portText.Trim(), out var port))
-                throw new InvalidOperationException("Could not find the SQL container's mapped port.");
-            var credentials = Setup.SqlCredentials;
+            var sqlFixture = Setup.Sql ?? throw new InvalidOperationException("Shared SQL fixture unavailable.");
             var connectionString = new SqlConnectionStringBuilder
             {
-                DataSource = $"127.0.0.1,{port}", InitialCatalog = "master",
-                UserID = credentials.usename, Password = credentials.password,
+                DataSource = $"127.0.0.1,{sqlFixture.MappedPort}", InitialCatalog = "master",
+                UserID = sqlFixture.UserName, Password = sqlFixture.Password,
                 TrustServerCertificate = true, Encrypt = false, ConnectTimeout = 10
             };
             await using var connection = new SqlConnection(connectionString.ConnectionString);
