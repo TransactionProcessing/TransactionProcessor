@@ -9,18 +9,45 @@ namespace TransactionProcessor.IntegrationTests.Common
     using Shouldly;
     using System.Threading;
     using System.Threading.Tasks;
+    using TransactionProcessing.Shared.IntegrationTesting.TestContainers;
+
+    //[Binding]
+    //public class Setup
+    //{
+    //    public static (String usename, String password) SqlCredentials = ("sa", "thisisalongpassword123!");
+
+    //    public static async Task GlobalSetup(DockerHelper dockerHelper)
+    //    {
+    //        ShouldlyConfiguration.DefaultTaskTimeout = TimeSpan.FromMinutes(5);
+    //    }
+
+
+    //}
 
     [Binding]
-    public class Setup
-    {
+    public class Setup {
+
         public static (String usename, String password) SqlCredentials = ("sa", "thisisalongpassword123!");
-        public static (String url, String username, String password) DockerCredentials = ("https://www.docker.com", "stuartferguson", "Sc0tland");
+
+        public static SqlServerTestRunFixture? Sql { get; private set; }
 
         public static async Task GlobalSetup(DockerHelper dockerHelper)
         {
             ShouldlyConfiguration.DefaultTaskTimeout = TimeSpan.FromMinutes(5);
         }
 
+        [BeforeTestRun]
+        public static async Task StartSql() {
+            Sql = await SqlServerTestRunFixture.StartAsync();
+        }
 
+        [AfterTestRun]
+        public static async Task StopSql() {
+            if (Sql is not null) {
+                await Sql.DisposeAsync();
+                Sql = null;
+            }
+        }
     }
+
 }

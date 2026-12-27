@@ -16,6 +16,7 @@ using TransactionProcessor.DomainEvents;
 using TransactionProcessor.Models.Contract;
 using TransactionProcessor.Models.Estate;
 using TransactionProcessor.Models.Settlement;
+using TransactionProcessor.Repository;
 using MerchantScheduleModel = TransactionProcessor.Models.MerchantSchedule.MerchantSchedule;
 using static TransactionProcessor.DomainEvents.MerchantDomainEvents;
 using static TransactionProcessor.DomainEvents.MerchantStatementDomainEvents;
@@ -1367,16 +1368,20 @@ namespace TransactionProcessor.Repository {
 
         public async Task<Result> CreateReadModel(EstateDomainEvents.EstateCreatedEvent domainEvent,
                                                   CancellationToken cancellationToken) {
-            using ResolvedDbContext<EstateManagementContext>? resolvedContext = this.Resolver.Resolve(EstateManagementDatabaseName, domainEvent.EstateId.ToString());
-            await using EstateManagementContext context = resolvedContext.Context;
+            try {
+                using ResolvedDbContext<EstateManagementContext>? resolvedContext = this.Resolver.Resolve(EstateManagementDatabaseName, domainEvent.EstateId.ToString());
+                await using EstateManagementContext context = resolvedContext.Context;
 
-            Logger.LogInformation($"About to run migrations on Read Model database for estate [{domainEvent.EstateId}]");
-
-            // Ensure the db is at the latest version
-            await context.MigrateAsync(cancellationToken);
-
-            Logger.LogWarning($"Read Model database for estate [{domainEvent.EstateId}] migrated to latest version");
-            return Results.Ok();
+                Logger.LogInformation("Starting read model migration for estate [{EstateId}], event [{EventId}]", domainEvent.EstateId, domainEvent.EventId);
+                await context.MigrateAsync(cancellationToken);
+                Logger.LogWarning("Read model migration completed for estate [{EstateId}], event [{EventId}]", domainEvent.EstateId, domainEvent.EventId);
+                return Results.Ok();
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested) {
+                Logger.LogError("Read model initialization or migration failed for estate [{EstateId}], event [{EventId}]. Details [{Details}]",
+                    domainEvent.EstateId, domainEvent.EventId, ExceptionDiagnostics.Describe(ex));
+                throw;
+            }
         }
 
         public async Task<Result> CreateSettlement(SettlementDomainEvents.SettlementCreatedForDateEvent domainEvent,
@@ -2397,7 +2402,7 @@ public static class AsyncExecutor
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error executing async operation");
+            Logger.LogError("Error executing async operation. Details [{Details}]", ExceptionDiagnostics.Describe(ex));
             return new Error(ErrorType.Failure, ex.Message);
         }
     }
@@ -2410,7 +2415,7 @@ public static class AsyncExecutor
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error executing async operation");
+            Logger.LogError("Error executing async operation. Details [{Details}]", ExceptionDiagnostics.Describe(ex));
             return new Error(ErrorType.Failure, ex.Message);
         }
     }

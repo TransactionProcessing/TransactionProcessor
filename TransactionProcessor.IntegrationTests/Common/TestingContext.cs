@@ -59,6 +59,23 @@ namespace TransactionProcessor.IntegrationTests.Common {
         /// </value>
         public String AccessToken { get; set; }
 
+        private Guid EstateNameSuffix { get; } = Guid.NewGuid();
+
+        public String GetCreatedEstateName(String estateName)
+        {
+            return $"{estateName} {this.EstateNameSuffix:N}";
+        }
+
+        public String GetExpectedResponseMessage(String message)
+        {
+            foreach (EstateDetails estate in this.Estates)
+            {
+                message = message?.Replace($"estate [{estate.EstateName}]", $"estate [{this.GetCreatedEstateName(estate.EstateName)}]", StringComparison.Ordinal);
+            }
+
+            return message;
+        }
+
         /// <summary>
         /// Gets or sets the docker helper.
         /// </summary>

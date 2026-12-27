@@ -37,9 +37,9 @@ namespace TransactionProcessor.IntegrationTests.Common
             DockerServices dockerServices = DockerServices.SqlServer | DockerServices.CallbackHandler | DockerServices.KurrentDb |
                                             DockerServices.FileProcessor | DockerServices.MessagingService | DockerServices.SecurityService |
                                             DockerServices.SqlServer | DockerServices.TestHost | DockerServices.TransactionProcessor |
-                                            DockerServices.TransactionProcessorAcl | DockerServices.ConfigurationService;
+                                            DockerServices.TransactionProcessorAcl | DockerServices.ConfigurationService | DockerServices.SubscriptionService;
 
-            this.TestingContext.DockerHelper = new DockerHelper();
+            this.TestingContext.DockerHelper = new DockerHelper(Setup.Sql);
             this.TestingContext.DockerHelper.Logger = logger;
             this.TestingContext.Logger = logger;
             this.TestingContext.DockerHelper.RequiredDockerServices = dockerServices;
@@ -47,10 +47,8 @@ namespace TransactionProcessor.IntegrationTests.Common
 
             await Setup.GlobalSetup(this.TestingContext.DockerHelper);
 
-            this.TestingContext.DockerHelper.DockerCredentials = Setup.DockerCredentials;
-            this.TestingContext.DockerHelper.SqlCredentials = Setup.SqlCredentials;
-            this.TestingContext.DockerHelper.SqlServerContainerName = "sharedsqlserver";
-
+            //this.TestingContext.DockerHelper.SqlCredentials = Setup.SqlCredentials;
+            
             this.TestingContext.DockerHelper.SetImageDetails(ContainerType.TransactionProcessor, ("transactionprocessor", false));
             
             this.TestingContext.Logger = logger;
@@ -61,6 +59,24 @@ namespace TransactionProcessor.IntegrationTests.Common
 
         [AfterScenario]
         public async Task StopSystem(){
+
+            String? diagnosticDirectory = Environment.GetEnvironmentVariable("TP_SALE_DIAGNOSTICS");
+            if (!String.IsNullOrWhiteSpace(diagnosticDirectory) &&
+                String.Equals(this.ScenarioContext.ScenarioInfo.Title, "Sale Transactions", StringComparison.OrdinalIgnoreCase))
+            {
+                await SaleTransactionDiagnostics.CaptureAsync(this.TestingContext.DockerHelper, diagnosticDirectory);
+            }
+
+            String? estateDiagnostics = Environment.GetEnvironmentVariable("TP_ESTATE_DIAGNOSTICS");
+            String scenarioTitle = this.ScenarioContext.ScenarioInfo.Title;
+            if (!String.IsNullOrWhiteSpace(estateDiagnostics) &&
+                (String.Equals(scenarioTitle, "Get Estate", StringComparison.OrdinalIgnoreCase) ||
+                 String.Equals(scenarioTitle, "Update Estate", StringComparison.OrdinalIgnoreCase) ||
+                 String.Equals(scenarioTitle, "Create Merchant", StringComparison.OrdinalIgnoreCase)))
+            {
+                await SaleTransactionDiagnostics.CaptureAsync(this.TestingContext.DockerHelper,
+                    System.IO.Path.Combine(estateDiagnostics, scenarioTitle.Replace(" ", "")));
+            }
 
             DockerServices sharedDockerServices = DockerServices.None;
 
