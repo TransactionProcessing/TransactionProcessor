@@ -310,7 +310,7 @@ namespace TransactionProcessor.IntegrationTests.Common
         {
             await base.StopContainersForScenarioRun(dockerServices).ConfigureAwait(false);
 
-            // Shared tracks the base catalog. The resolver appends the estate ID at runtime.
+            // Shared SQL can contain catalogs from multiple services for this scenario.
             if (!this.UseSharedSql || this.SharedSql is null || this.TestId == Guid.Empty ||
                 this.Containers.Count != 0 || this.TestNetworks.Count != 0)
                 return;
@@ -326,18 +326,18 @@ namespace TransactionProcessor.IntegrationTests.Common
                 Pooling = false,
                 ConnectTimeout = 10
             };
-            String prefix = $"TransactionProcessorReadModel-{this.TestId}-";
+            String testIdMarker = $"-{this.TestId:D}";
             List<String> databases = new();
             await using SqlConnection connection = new(connectionString.ConnectionString);
             await connection.OpenAsync(CancellationToken.None).ConfigureAwait(false);
-            await using (SqlCommand find = new("SELECT name FROM sys.databases WHERE LEFT(name, LEN(@prefix)) = @prefix", connection))
+            await using (SqlCommand find = new("SELECT name FROM sys.databases WHERE CHARINDEX(@testIdMarker, name) > 0", connection))
             {
-                find.Parameters.AddWithValue("@prefix", prefix);
+                find.Parameters.AddWithValue("@testIdMarker", testIdMarker);
                 await using SqlDataReader reader = await find.ExecuteReaderAsync().ConfigureAwait(false);
                 while (await reader.ReadAsync().ConfigureAwait(false))
                 {
                     String name = reader.GetString(0);
-                    if (IsScenarioEstateDatabase(name, this.TestId))
+                    if (IsScenarioDatabase(name, this.TestId))
                         databases.Add(name);
                 }
             }
@@ -347,7 +347,7 @@ namespace TransactionProcessor.IntegrationTests.Common
             {
                 try
                 {
-                    // Only names belonging to this scenario and ending in an estate GUID are eligible.
+                    // Only catalogs with this scenario's ID and an optional resource GUID are eligible.
                     await using SqlCommand drop = new(@"
 DECLARE @sql nvarchar(max) = N'ALTER DATABASE ' + QUOTENAME(@name) +
     N' SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE ' + QUOTENAME(@name);
@@ -355,7 +355,7 @@ EXEC sys.sp_executesql @sql;", connection);
                     drop.Parameters.AddWithValue("@name", name);
                     drop.CommandTimeout = 120;
                     await drop.ExecuteNonQueryAsync().ConfigureAwait(false);
-                    this.Trace($"Dropped scenario estate database [{name}]");
+                    this.Trace($"Dropped scenario database [{name}]");
                 }
                 catch (Exception exception)
                 {
@@ -364,14 +364,22 @@ EXEC sys.sp_executesql @sql;", connection);
             }
 
             if (errors.Count > 0)
-                throw new AggregateException("Failed to clean up estate databases for the scenario.", errors);
+                throw new AggregateException("Failed to clean up databases for the scenario.", errors);
         }
 
-        internal static Boolean IsScenarioEstateDatabase(String name, Guid testId)
+        internal static Boolean IsScenarioDatabase(String name, Guid testId)
         {
-            String prefix = $"TransactionProcessorReadModel-{testId}-";
-            return testId != Guid.Empty && name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
-                   Guid.TryParseExact(name.Substring(prefix.Length), "D", out _);
+            if (testId == Guid.Empty || String.IsNullOrEmpty(name))
+                return false;
+
+            String marker = $"-{testId:D}";
+            Int32 markerIndex = name.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            if (markerIndex <= 0)
+                return false;
+
+            String suffix = name.Substring(markerIndex + marker.Length);
+            return suffix.Length == 0 ||
+                   (suffix.StartsWith("-", StringComparison.Ordinal) && Guid.TryParseExact(suffix.Substring(1), "D", out _));
         }
 
         protected override async Task<Result> CreateSubscription(EndpointDefinition endpointDefinition, String indexName, String tag, CancellationToken cancellationToken) {

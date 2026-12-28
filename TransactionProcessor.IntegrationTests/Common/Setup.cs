@@ -10,20 +10,7 @@ namespace TransactionProcessor.IntegrationTests.Common
     using System.Threading;
     using System.Threading.Tasks;
     using TransactionProcessing.Shared.IntegrationTesting.TestContainers;
-
-    //[Binding]
-    //public class Setup
-    //{
-    //    public static (String usename, String password) SqlCredentials = ("sa", "thisisalongpassword123!");
-
-    //    public static async Task GlobalSetup(DockerHelper dockerHelper)
-    //    {
-    //        ShouldlyConfiguration.DefaultTaskTimeout = TimeSpan.FromMinutes(5);
-    //    }
-
-
-    //}
-
+    
     [Binding]
     public class Setup {
 
