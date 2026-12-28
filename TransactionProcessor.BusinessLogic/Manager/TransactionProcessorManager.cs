@@ -1,5 +1,6 @@
 using TransactionProcessing.Shared.DomainDrivenDesign.EventSourcing;
 using TransactionProcessing.Shared.EventStore.Aggregate;
+using TransactionProcessing.Shared.Logger;
 using TransactionProcessing.UnionResults;
 using TransactionProcessing.UnionResults;
 using System;
@@ -115,7 +116,15 @@ namespace TransactionProcessor.BusinessLogic.Manager
             return await AsyncExecutor.ExecuteSafeAsync(async ct => {
                     Result<Models.Estate.Estate> getEstateResult = await this.TransactionProcessorReadModelRepository.GetEstate(estateId, ct);
                     if (getEstateResult.IsSuccess() == false)
-                        return new Error(ErrorType.NotFound, $"No estate found with Id [{estateId}]");
+                    {
+                        if (getEstateResult.GetErrors().Any(error => error.ErrorType != ErrorType.NotFound))
+                        {
+                            Logger.LogWarning("Estate read model lookup failed for {EstateId}: {Errors}", estateId,
+                                ExceptionDiagnostics.Redact(String.Join(" | ", getEstateResult.GetErrors().Select(error => $"{error.ErrorType}: {error.Message}"))));
+                        }
+
+                        return ResultHelpers.CreateFailure(getEstateResult);
+                    }
 
                     return Results.Ok(new List<Models.Estate.Estate>() { getEstateResult.Data });
                 },

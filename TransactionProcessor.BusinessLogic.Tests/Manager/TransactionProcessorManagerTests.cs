@@ -65,6 +65,8 @@ namespace TransactionProcessor.BusinessLogic.Tests.Manager
 
             Result<List<Estate>> getEstatesResult = await this.TransactionProcessorManager.GetEstates(TestData.EstateId, TestContext.Current.CancellationToken);
             getEstatesResult.IsSuccess().ShouldBeFalse();
+            getEstatesResult.GetErrors().Single().ErrorType.ShouldBe(ErrorType.Failure);
+            getEstatesResult.GetErrorMessage().ShouldContain("Test failure");
         }
 
         [Fact]
