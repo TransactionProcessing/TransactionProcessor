@@ -94,77 +94,6 @@ namespace TransactionProcessor.IntegrationTests.Common
             });
         }
 
-        //public override Dictionary<String, String> GetAdditionalVariables(ContainerType containerType) {
-        //    Dictionary<String, String> variables = base.GetAdditionalVariables(containerType);
-        //    if (containerType == ContainerType.CallbackHandler) {
-        //        variables["ASPNETCORE_ENVIRONMENT"] = "IntegrationTest";
-        //    }
-
-        //    variables["CONFIG_SERVICE_URL"] = $"https://{this.ConfigServiceContainerName}:{DockerPorts.ConfigServiceDockerPort}";
-
-        //    return variables;
-        //}
-
-        //public override ContainerBuilder SetupCallbackHandlerContainer()
-        //{
-        //    this.SkipHealthChecks = false;
-        //    this.AdditionalVariables[ContainerType.CallbackHandler] = new Dictionary<String, String>
-        //    {
-        //        ["ASPNETCORE_ENVIRONMENT"] = "IntegrationTest"
-        //    };
-
-        //    return base.SetupCallbackHandlerContainer();
-        //}
-
-        //public override Dictionary<String, String> GetCommonEnvironmentVariables()
-        //{
-        //    Dictionary<String, String> environmentVariables = base.GetCommonEnvironmentVariables();
-        //    environmentVariables["AppSettings:TransactionProcessorApi"] = $"https://{this.TransactionProcessorContainerName}:{DockerPorts.TransactionProcessorDockerPort}";
-        //    environmentVariables["AppSettings:MessagingServiceApi"] = $"https://{this.MessagingServiceContainerName}:{DockerPorts.MessagingServiceDockerPort}";
-        //    return environmentVariables;
-        //}
-
-        //public override ContainerBuilder SetupSecurityServiceContainer()
-        //{
-        //    this.SkipHealthChecks = false;
-        //    Dictionary<String, String> additionalVariables = new();
-        //    additionalVariables.Add("ServiceOptions:OAuth:LegacyGrantTypeClients:password:1", "estateClient");
-
-        //    this.AdditionalVariables.Add(ContainerType.SecurityService, additionalVariables);
-
-        //    return base.SetupSecurityServiceContainer();
-        //}
-
-        //public override ContainerBuilder SetupTransactionProcessorContainer()
-        //{
-        //    if (!this.AdditionalVariables.TryGetValue(ContainerType.TransactionProcessor, out Dictionary<String, String> additionalVariables))
-        //    {
-        //        additionalVariables = new Dictionary<String, String>();
-        //        this.AdditionalVariables.Add(ContainerType.TransactionProcessor, additionalVariables);
-        //    }
-
-        //    additionalVariables["AppSettings:HttpClientIgnoreCertificateErrors"] = "true";
-
-        //    return base.SetupTransactionProcessorContainer();
-        //}
-
-        //public override ContainerBuilder SetupFileProcessorContainer()
-        //{
-        //    this.SkipHealthChecks = true;
-        //    return base.SetupFileProcessorContainer();
-        //}
-
-        //public override async Task CreateSubscriptions(CancellationToken cancellationToken){
-        //    List<(String streamName, String groupName, Int32 maxRetries)> subscriptions = new();
-        //    subscriptions.AddRange(MessagingService.IntegrationTesting.Helpers.SubscriptionsHelper.GetSubscriptions());
-        //    subscriptions.AddRange(TransactionProcessor.IntegrationTesting.Helpers.SubscriptionsHelper.GetSubscriptions());
-        //    foreach ((String streamName, String groupName, Int32 maxRetries) subscription in subscriptions)
-        //    {
-        //        var x = subscription;
-        //        x.maxRetries = 2;
-        //        await this.CreatePersistentSubscription(x);
-        //    }
-        //}
 
         String Serialise(Object arg)
         {
@@ -211,23 +140,7 @@ namespace TransactionProcessor.IntegrationTests.Common
             {
                 throw new InvalidOperationException($"Unable to create merchant schedule subscription: {scheduleSubscription.GetErrorMessage()}");
             }
-
-            // The shared helper cannot probe this container over HTTPS. Wait for its HTTPS endpoint directly
-            // so scenarios do not send requests while Kestrel is still starting.
-            //using (HttpClient healthCheckClient = new HttpClient(new HttpClientHandler
-            //{
-            //    ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-            //}))
-            //{
-            //    await Retry.For(async () =>
-            //    {
-            //        using HttpResponseMessage response = await healthCheckClient.GetAsync(
-            //            $"https://127.0.0.1:{this.TransactionProcessorPort}/health",
-            //            cancellationToken);
-            //        response.EnsureSuccessStatusCode();
-            //    }, TimeSpan.FromMinutes(3));
-            //}
-
+            
             // Setup the base address resolvers
             String SecurityServiceBaseAddressResolver(String api) => $"https://127.0.0.1:{this.HostPorts[ContainerType.SecurityService]}";
             String TransactionProcessorBaseAddressResolver(String api) => $"https://127.0.0.1:{this.HostPorts[ContainerType.TransactionProcessor]}";
@@ -265,46 +178,7 @@ namespace TransactionProcessor.IntegrationTests.Common
             this.AccessToken = bootstrapToken.Data.AccessToken;
         }
 
-        /// <summary>
-        /// Stops the containers for scenario run.
-        /// </summary>
-        //public override async Task StopContainersForScenarioRun(DockerServices dockerServices)
-        //{
-        //    await this.RemoveEstateReadModel().ConfigureAwait(false);
-
-        //    await base.StopContainersForScenarioRun(dockerServices);
-        //}
-
-        //private async Task RemoveEstateReadModel()
-        //{
-        //    //List<Guid> estateIdList = this.TestingContext.GetAllEstateIds();
-
-        //    //foreach (Guid estateId in estateIdList)
-        //    //{
-        //    //    String databaseName = $"EstateReportingReadModel{estateId}";
-
-        //    //    await Retry.For(async () =>
-        //    //                    {
-        //    //                        // Build the connection string (to master)
-        //    //                        String connectionString = Setup.GetLocalConnectionString(databaseName);
-        //    //                        EstateManagementContext context = new EstateManagementContext(connectionString);
-        //    //                        await context.Database.EnsureDeletedAsync(CancellationToken.None);
-        //    //                    });
-        //    //}
-        //}
-
-        //protected override List<String> GetRequiredProjections()
-        //{
-        //    List<String> requiredProjections = new List<String>();
-
-        //    requiredProjections.Add("CallbackHandlerEnricher.js");
-        //    requiredProjections.Add("EstateAggregator.js");
-        //    requiredProjections.Add("MerchantAggregator.js");
-        //    requiredProjections.Add("MerchantBalanceCalculator.js");
-        //    requiredProjections.Add("MerchantBalanceProjection.js");
-
-        //    return requiredProjections;
-        //}
+        
 
         public override async Task StopContainersForScenarioRun(DockerServices dockerServices)
         {
