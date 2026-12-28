@@ -745,10 +745,16 @@ public class TransactionProcessorSteps
                     Result<List<EstateResponse>> getEstatesResult = await this.TransactionProcessorClient
                         .GetEstates(accessToken, createEstateRequest.Key, CancellationToken.None).ConfigureAwait(false);
 
-                    List<EstateResponse>? estates = getEstatesResult.Data;
+                    List<EstateResponse>? estates = null;
                     try
                     {
-                        getEstatesResult.IsSuccess().ShouldBeTrue(getEstatesResult.GetErrorMessage());
+                        if (getEstatesResult.IsSuccess() == false)
+                        {
+                            String errors = String.Join(" | ", getEstatesResult.GetErrors().Select(error => $"{error.ErrorType}: {error.Message}"));
+                            throw new InvalidOperationException($"GetEstates failed for estate {createEstateRequest.Key}: {errors}");
+                        }
+
+                        estates = getEstatesResult.Data;
                         estates.ShouldNotBeNull();
                         estates.Count.ShouldBe(1);
                         estate = estates.Single();

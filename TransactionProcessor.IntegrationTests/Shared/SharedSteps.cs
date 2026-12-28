@@ -140,12 +140,19 @@ namespace TransactionProcessor.IntegrationTests.Shared {
         public async Task WhenICreateTheFollowingEstates(DataTable table)
         {
             List<DataTransferObjects.Requests.Estate.CreateEstateRequest> requests = table.Rows.ToCreateEstateRequests();
+            Dictionary<String, String> estateNames = new Dictionary<String, String>();
+            foreach (DataTransferObjects.Requests.Estate.CreateEstateRequest request in requests)
+            {
+                String originalName = request.EstateName;
+                request.EstateName = this.TestingContext.GetCreatedEstateName(originalName);
+                estateNames.Add(request.EstateName, originalName);
+            }
 
             List<DataTransferObjects.Responses.Estate.EstateResponse> verifiedEstates = await this.TransactionProcessorSteps.WhenICreateTheFollowingEstatesX(this.TestingContext.AccessToken, requests);
 
             foreach (DataTransferObjects.Responses.Estate.EstateResponse verifiedEstate in verifiedEstates)
             {
-                this.TestingContext.AddEstateDetails(verifiedEstate.EstateId, verifiedEstate.EstateName, verifiedEstate.EstateReference);
+                this.TestingContext.AddEstateDetails(verifiedEstate.EstateId, estateNames[verifiedEstate.EstateName], verifiedEstate.EstateReference);
                 this.TestingContext.Logger.LogInformation($"Estate {verifiedEstate.EstateName} created with Id {verifiedEstate.EstateId}");
             }
         }
@@ -357,6 +364,7 @@ namespace TransactionProcessor.IntegrationTests.Shared {
         public void ThenTransactionResponseShouldContainTheFollowingInformation(DataTable table)
         {
             List<(TransactionResponse, String, String, String)> transactions = table.Rows.GetTransactionDetails(this.TestingContext.Estates);
+            transactions = transactions.Select(transaction => (transaction.Item1, transaction.Item2, transaction.Item3, this.TestingContext.GetExpectedResponseMessage(transaction.Item4))).ToList();
             this.TransactionProcessorSteps.ValidateTransactions(transactions);
         }
 
@@ -423,6 +431,7 @@ namespace TransactionProcessor.IntegrationTests.Shared {
         public void ThenReconciliationResponseShouldContainTheFollowingInformation(DataTable table)
         {
             List<(TransactionResponse, String, String, String)> transactions = table.Rows.GetTransactionDetails(this.TestingContext.Estates);
+            transactions = transactions.Select(transaction => (transaction.Item1, transaction.Item2, transaction.Item3, this.TestingContext.GetExpectedResponseMessage(transaction.Item4))).ToList();
             this.TransactionProcessorSteps.ValidateTransactions(transactions);
         }
 
@@ -477,6 +486,10 @@ namespace TransactionProcessor.IntegrationTests.Shared {
                                                                                 DataTable table)
         {
             List<String> estateDetails = table.Rows.ToEstateDetails();
+            if (this.TestingContext.Estates.Any(estate => estate.EstateName == estateName))
+            {
+                estateDetails = estateDetails.Select(name => name == estateName ? this.TestingContext.GetCreatedEstateName(name) : name).ToList();
+            }
 
             await this.TransactionProcessorSteps.WhenIGetTheEstateTheEstateDetailsAreReturnedAsFollows(this.TestingContext.AccessToken, estateName, this.TestingContext.Estates, estateDetails);
         }

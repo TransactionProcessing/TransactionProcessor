@@ -1,7 +1,6 @@
-using DotNet.Testcontainers.Builders;
 using NLog;
 using TransactionProcessing.Shared.IntegrationTesting;
-using TransactionProcessing.Shared.IntegrationTesting.TestContainers;
+using TransactionProcessing.Shared.IntegrationTesting.Docker;
 using TransactionProcessing.Shared.Logger;
 using Logger = TransactionProcessing.Shared.Logger.Logger;
 
@@ -9,7 +8,7 @@ namespace TransactionProcessor.DatabaseTests
 {
     public sealed class DatabaseTestFixture : IAsyncLifetime
     {
-        private readonly DockerHelper dockerHelper;
+        private readonly NewDockerHelper dockerHelper;
 
         public DatabaseTestFixture()
         {
@@ -19,8 +18,7 @@ namespace TransactionProcessor.DatabaseTests
             {
                 Logger = this.CreateLogger(),
                 SqlCredentials = BaseTest.SqlCredentials,
-                RequiredDockerServices = DockerServices.SqlServer,
-                SqlServerContainerName = "sqlserver_database_tests"
+                RequiredDockerServices = DockerServices.SqlServer
             };
         }
 
@@ -51,11 +49,16 @@ namespace TransactionProcessor.DatabaseTests
         }
     }
 
-    public class TestDockerHelper : DockerHelper
+    public class TestDockerHelper : NewDockerHelper
     {
         public override Task CreateSubscriptions(CancellationToken cancellationToken)
         {
             return Task.CompletedTask;
+        }
+
+        public override void SetupContainerNames() {
+            base.SetupContainerNames();
+            this.ContainerNames[ContainerType.SqlServer] = "sqlserver_database_tests";
         }
     }
 

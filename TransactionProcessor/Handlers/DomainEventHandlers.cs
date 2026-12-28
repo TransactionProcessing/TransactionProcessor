@@ -7,8 +7,8 @@ using TransactionProcessing.Shared.EventStore.EventHandling;
 using TransactionProcessing.Shared.Exceptions;
 using TransactionProcessing.Shared.General;
 using TransactionProcessing.Shared.Logger;
-using TransactionProcessing.Shared.Serialisation;
 using TransactionProcessing.UnionResults;
+using TransactionProcessor.Repository;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +20,18 @@ namespace TransactionProcessor.Handlers;
 
 public static class DomainEventHandlers {
     public static async Task<Result> HandleDomainEvent(IDomainEventHandlerResolver domainEventHandlerResolver, IContainer container, HttpContext ctx, CancellationToken cancellationToken) {
+        try {
+            return await HandleDomainEventCore(domainEventHandlerResolver, container, ctx, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested) {
+            Logger.LogError("Domain event request failed. Event type [{EventType}], subscription [{SubscriptionId}], trace [{TraceId}]. Details [{Details}]",
+                ctx.Request.Headers["eventType"].ToString(), ctx.Request.Headers["subscriptionId"].ToString(),
+                ctx.TraceIdentifier, ExceptionDiagnostics.Describe(ex));
+            throw;
+        }
+    }
+
+    private static async Task<Result> HandleDomainEventCore(IDomainEventHandlerResolver domainEventHandlerResolver, IContainer container, HttpContext ctx, CancellationToken cancellationToken) {
 
         String eventType = ctx.Request.Headers["eventType"].ToString();
         String subscriptionId = ctx.Request.Headers["subscriptionId"].ToString();
@@ -39,49 +51,46 @@ public static class DomainEventHandlers {
 
         cancellationToken.Register(() => Callback(cancellationToken, domainEvent.EventId));
 
-        try {
-            Logger.LogWarning($"Processing event - ID [{domainEvent.EventId}], Type[{domainEvent.GetType().Name}]");
+        Logger.LogWarning($"Processing event - ID [{domainEvent.EventId}], Type[{domainEvent.GetType().Name}]");
 
-            if (eventHandlers == null || eventHandlers.Any() == false) {
-                // Log a warning out 
-                Logger.LogInformation($"No event handlers configured for Event Type [{domainEvent.GetType().Name}]");
-                return Results.Ok();
-            }
-
-            List<HandlerExecution> executions = eventHandlers
-                .Select(domainEventHandler => ExecuteHandler(domainEventHandler, domainEvent, cancellationToken))
-                .ToList();
-
-            try {
-                await Task.WhenAll(executions.Select(execution => execution.Task));
-            }
-            catch (Exception ex) {
-                Logger.LogError(ex, "One or more handlers threw while processing event [{EventId}]", domainEvent.EventId);
-            }
-
-            List<HandlerFailure> failures = executions.SelectMany(GetFailures).ToList();
-            if (failures.Any()) {
-                String failureDetails = String.Join("; ", failures.Select(failure => $"{failure.Handler}: {failure.Error}"));
-                return Results.Fail(new Error(ErrorType.Critical, $"One or more event handlers failed for event {domainEvent.EventId} ({domainEvent.GetType().Name}): {failureDetails}"));
-            }
-
-            Logger.LogWarning($"Finished processing event - ID [{domainEvent.EventId}]");
-
+        if (eventHandlers == null || eventHandlers.Any() == false) {
+            Logger.LogInformation($"No event handlers configured for Event Type [{domainEvent.GetType().Name}]");
             return Results.Ok();
         }
-        catch (Exception ex) {
-            String domainEventData = StringSerialiser.Serialise(domainEvent);
-            Logger.LogError(ex, " Failed to Process Event Id {EventId}, Event Data received [" + domainEventData + "]", domainEvent.EventId);
 
-            throw;
+        List<HandlerExecution> executions = eventHandlers
+            .Select(domainEventHandler => ExecuteHandler(domainEventHandler, domainEvent, cancellationToken))
+            .ToList();
+
+        try {
+            await Task.WhenAll(executions.Select(execution => execution.Task));
         }
+        catch (Exception) {
+            // Inspect each completed handler task below.
+        }
+
+        List<HandlerFailure> failures = executions.SelectMany(GetFailures).ToList();
+        if (failures.Any()) {
+            foreach (HandlerFailure failure in failures) {
+                Logger.LogError("Domain event handler failed. Event [{EventId}], type [{EventType}], handler [{Handler}], subscription [{SubscriptionId}], trace [{TraceId}]. Details [{Details}]",
+                    domainEvent.EventId, domainEvent.GetType().Name, failure.Handler, subscriptionId,
+                    ctx.TraceIdentifier, ExceptionDiagnostics.Redact(failure.Details ?? failure.Error));
+            }
+            String failureDetails = String.Join("; ", failures.Select(failure => $"{failure.Handler}: {failure.Error}"));
+            return Results.Fail(new Error(ErrorType.Critical, $"One or more event handlers failed for event {domainEvent.EventId} ({domainEvent.GetType().Name}): {failureDetails}"));
+        }
+
+        Logger.LogWarning($"Finished processing event - ID [{domainEvent.EventId}]");
+
+        return Results.Ok();
     }
 
     private static IEnumerable<HandlerFailure> GetFailures(HandlerExecution execution) {
         if (execution.Task.IsFaulted) {
             String error = String.Join("; ", execution.Task.Exception?.Flatten().InnerExceptions
-                                                      .SelectMany(exception => exception.GetExceptionMessages()) ?? Enumerable.Empty<String>());
-            yield return new HandlerFailure(execution.Handler.GetType().Name, error);
+                .SelectMany(exception => exception.GetExceptionMessages()) ?? Enumerable.Empty<String>());
+            yield return new HandlerFailure(execution.Handler.GetType().Name, error,
+                execution.Task.Exception == null ? null : ExceptionDiagnostics.Describe(execution.Task.Exception));
         }
         else if (execution.Task.IsCanceled) {
             yield return new HandlerFailure(execution.Handler.GetType().Name, "Handler execution was cancelled");
@@ -90,7 +99,7 @@ public static class DomainEventHandlers {
             yield return new HandlerFailure(execution.Handler.GetType().Name, execution.Task.Result.GetErrorMessage());
         }
     }
-    private sealed record HandlerFailure(String Handler, String Error);
+    private sealed record HandlerFailure(String Handler, String Error, String? Details = null);
     private sealed record HandlerExecution(IDomainEventHandler Handler, Task<Result> Task);
 
     private static void Callback(CancellationToken cancellationToken,
