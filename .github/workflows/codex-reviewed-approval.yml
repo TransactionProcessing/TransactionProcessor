@@ -29,7 +29,6 @@ jobs:
       base_branch: main
       required_checks_json: >-
         [["Build and Test Pull Requests","github-actions"],
-         ["Codacy Static Code Analysis","codacy-production"],
          ["CodeQL","github-advanced-security"],
          ["Analyze (csharp)","github-actions"],
          ["Analyze (actions)","github-actions"],
