@@ -49,9 +49,3 @@ jobs:
     - name: Merge LCOV reports
       run: |
         lcov-result-merger "coverage/*.info" > lcov.info
-
-    - name: Upload merged coverage to Codacy
-      uses: codacy/codacy-coverage-reporter-action@v1
-      with:
-        project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
-        coverage-reports: ./lcov.info  
