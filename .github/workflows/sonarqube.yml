@@ -38,9 +38,23 @@ jobs:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
           SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
         run: |
-          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
-          dotnet build "TransactionProcessor.sln" --configuration Release --no-restore
-          dotnet test "TransactionProcessor.sln" --configuration Release --no-build --collect:"XPlat Code Coverage;Format=opencover" --results-directory TestResults
+          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="**/*opencover*.xml"
+          dotnet build "TransactionProcessor.sln" --configuration Release --no-restore -p:DebugType=portable
+          for project in \
+            TransactionProcessor.BusinessLogic.Tests \
+            TransactionProcessor.ProjectionEngine.Tests \
+            TransactionProcessor.Aggregates.Tests \
+            TransactionProcessor.Tests \
+            TransactionProcessor.DatabaseTests; do
+            results="$GITHUB_WORKSPACE/TestResults/$project"
+            dotnet test "$project/$project.csproj" --configuration Release --no-build --results-directory "$results" -- \
+              --coverlet --coverlet-output-format opencover --coverlet-file-prefix "$project" \
+              --coverlet-exclude-by-attribute Obsolete
+            if ! find "$results" -name '*opencover*.xml' -print -quit | grep -q .; then
+              echo "OpenCover report missing for $project" >&2
+              exit 1
+            fi
+          done
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
       - name: Read analysis task
         id: task
