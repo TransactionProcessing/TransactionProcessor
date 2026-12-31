@@ -30,10 +30,7 @@
     <PackageReference Include="System.ServiceModel.NetTcp" />
     <PackageReference Include="xunit.v3.mtp-v2" />
     <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" />
-    <PackageReference Include="coverlet.msbuild">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="coverlet.MTP" PrivateAssets="all" />
 
   </ItemGroup>
 
