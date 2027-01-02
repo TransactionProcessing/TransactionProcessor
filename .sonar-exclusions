@@ -1,0 +1,16 @@
+**/Migrations/**
+**/migrations/**
+**/*Tests*/**
+**/*Testing*/**
+**/*tests*/**
+**/*testing*/**
+**/*.css
+**/Templates/Email/bootstrap/**/*.map
+**/Templates/Email/bootstrap/**/*.min.js
+**/DataTransferObjects/**
+**/*.DataTransferObjects/**
+**/Models/**
+**/*.Models/**
+**/*.yml
+**/*.yaml
+**/appsettings*.json
